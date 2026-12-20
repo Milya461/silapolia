@@ -1,8 +1,77 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171a1b"><title>СИЛАПОЛИЯ — карточки</title><style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#39413e,#121616 65%);color:#f5f0e5;font:16px system-ui;min-height:100vh}.wrap{max-width:720px;margin:auto;padding:25px 16px 45px}.head{text-align:center;margin:15px 0 30px}.ey{color:#e5c875;letter-spacing:.25em;font-size:11px;font-weight:bold}.logo{font: bold clamp(38px,10vw,62px) Georgia;letter-spacing:.08em;margin:10px 0}.muted{color:#aeb6b2;font-size:13px;line-height:1.55}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cat{background:linear-gradient(145deg,#303737,#1b2021);color:#f5f0e5;border:1px solid #59615b;border-radius:16px;padding:20px 15px;text-align:left;min-height:120px}.cat b{display:block;font-size:14px;letter-spacing:.06em;margin-top:12px}.cat span{font-size:25px}.cat small{display:block;color:#aeb6b2;margin-top:7px}.hide{display:none}.back{background:none;color:#c4c9c4;border:0;padding:12px 0}.meta{display:flex;justify-content:space-between;color:#c0c6c0;font-size:12px;margin:12px 0}.bar{height:5px;background:#3b4240;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#e5c875}.card{margin-top:18px;border:1px solid #535d57;border-radius:22px;padding:25px 22px;min-height:320px;background:linear-gradient(145deg,#343c3a,#1b2120);box-shadow:0 15px 40px #0006}.tag{color:#e5c875;font-weight:bold;font-size:11px;letter-spacing:.2em}.card h1{font: bold clamp(28px,7vw,40px) Georgia;line-height:1.15;margin:23px 0}.card p{line-height:1.7;color:#e5e8e1}.effect{border-left:3px solid #e5c875;background:#ffffff0b;padding:13px;margin-top:22px;line-height:1.6}.actions{display:flex;gap:10px;margin-top:16px}button{cursor:pointer;font:inherit}.next,.restart{border-radius:12px;padding:15px;border:1px solid #e5c875;font-weight:bold}.next{background:#e5c875;color:#171a1b;flex:1}.restart{background:transparent;color:#eee;border-color:#59615b}.done{text-align:center;padding:35px 10px;color:#c4c9c4}.done b{display:block;font:28px Georgia;color:#e5c875;margin-bottom:10px}@media(max-width:420px){.grid{gap:9px}.cat{padding:14px;min-height:110px}.cat b{font-size:12px}.actions{flex-direction:column}}</style>
+*{box-sizing:border-box} :root{color-scheme:light} body{margin:0;background:#fff;color:#111;font:16px/1.45 Arial,Helvetica,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 42px}
+.head{text-align:center;margin:10px 0 25px;position:relative}
+.ey{color:#111;letter-spacing:.24em;font-size:10px;font-weight:900}
+.logo{font:900 clamp(40px,11vw,68px)/1 Arial,sans-serif;letter-spacing:-.06em;margin:12px 0;color:#111}
+.muted{color:#626262;font-size:13px;line-height:1.5}
+.head:before,.head:after{content:"";position:absolute;z-index:-1}
+.head:before{width:48px;height:48px;background:#f6d84a;border-radius:50%;left:5%;top:0}
+.head:after{width:34px;height:34px;background:#ff766d;right:7%;top:26px;transform:rotate(25deg)}
+.homeIntro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:20px 0 13px}
+.homeIntro h2{font-size:20px;margin:0;font-weight:900;letter-spacing:-.03em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{position:relative;overflow:hidden;border:0;border-radius:5px;padding:18px 16px;text-align:left;min-height:142px;color:#111;box-shadow:none;transition:transform .15s}
+.cat:active{transform:scale(.98)}.cat:nth-child(1){background:#f6d84a}.cat:nth-child(2){background:#ff766d}.cat:nth-child(3){background:#80d9c0}.cat:nth-child(4){background:#aaa1f5}
+.cat .num{font-size:12px;font-weight:900;letter-spacing:.12em}.cat .shape{position:absolute;right:12px;top:10px;font-size:34px;font-weight:900;line-height:1}.cat b{display:block;font-size:14px;letter-spacing:.045em;margin-top:27px;max-width:190px}.cat small{display:block;color:#222;opacity:.72;margin-top:6px;font-size:11px}
+.hide{display:none!important}.back{background:transparent;color:#111;border:0;padding:12px 0;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;color:#444;font-size:12px;margin:12px 0}
+.bar{height:6px;background:#eee;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#111}
+.card{position:relative;overflow:hidden;margin-top:18px;border:2px solid #111;border-radius:8px;padding:25px 22px;min-height:320px;background:#fff;box-shadow:7px 7px 0 #f6d84a}
+.card:after{content:"";position:absolute;right:-28px;top:-30px;width:90px;height:90px;border:14px solid #80d9c0;border-radius:50%;opacity:.8;pointer-events:none}
+.tag{color:#111;font-weight:900;font-size:11px;letter-spacing:.16em;position:relative;z-index:1}
+.card h1{font:900 clamp(28px,7vw,40px)/1.08 Arial,sans-serif;letter-spacing:-.045em;margin:26px 0 20px;max-width:90%;position:relative;z-index:1}
+.card p{line-height:1.65;color:#555}.effect{border-left:5px solid #ff766d;background:#f7f7f7;padding:15px;margin-top:22px;line-height:1.65;color:#111}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.next,.restart,.utility{border-radius:5px;padding:14px 12px;border:2px solid #111;font-weight:800}
+.next{background:#111;color:#fff}.restart,.utility{background:#fff;color:#111}
+.utility{width:100%;margin-top:10px}
+.done{text-align:center;padding:35px 10px;color:#555}.done b{display:block;font-size:28px;color:#111;margin-bottom:10px}
+.manage{margin:18px 0 0;border:1.5px solid #111;border-radius:6px;background:#fff}
+.manage summary{padding:14px;font-weight:900;cursor:pointer;list-style:none}.manage summary::-webkit-details-marker{display:none}.manage summary:after{content:"＋";float:right}
+.manage[open] summary:after{content:"−"}.manageBody{padding:0 14px 15px}
+.manage input,.manage select,.modal input,.modal select{min-width:0;width:100%;padding:12px;border-radius:4px;border:1.5px solid #bbb;background:#fff;color:#111}
+.inline{display:flex;gap:8px}.inline>*{min-width:0}.playersLine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eee}
+.roundBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.roundBtns button{flex:1}
+.topTools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.modal{position:fixed;inset:0;background:#111b;z-index:10;padding:18px;display:none;align-items:center;justify-content:center}
+.modalBox{width:100%;max-width:460px;max-height:85vh;overflow:auto;background:#fff;border:2px solid #111;border-radius:8px;padding:20px;box-shadow:8px 8px 0 #f6d84a}
+.modalBox h3{margin:0 0 14px;font-size:21px;font-weight:900}
+.modalBox label{display:block;font-size:12px;font-weight:800;margin:12px 0 5px}
+.modalActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.activeEntry{padding:13px 0;border-bottom:1px solid #e8e8e8}.activeEntry:last-child{border-bottom:0}
+.activeEntry strong{display:block;font-size:16px}.activeMeta{font-size:12px;font-weight:800;margin:5px 0;color:#555}.activeEntry p{font-size:13px;line-height:1.5;margin:6px 0 10px;color:#333}
+.footer{text-align:center;margin-top:28px;color:#777;font-size:10px;letter-spacing:.12em;font-weight:800}
+@media(max-width:430px){.wrap{padding:16px 14px 32px}.grid{gap:9px}.cat{padding:14px;min-height:126px}.cat b{font-size:12px;margin-top:25px}.cat small{font-size:10px}.actions{grid-template-columns:1fr 1fr}.actions button{padding:12px 8px;font-size:13px}.homeIntro h2{font-size:18px}}
+</style>
 <body><main class="wrap"><header class="head"><div class="ey">ИГРА НА БОЛЬШИЕ ДЕНЬГИ</div><div class="logo">СИЛАПОЛИЯ</div><div class="muted">События, сделки и люди, которые меняют ход игры.</div></header>
-<section id="home"><h3>На какое поле ты попал?</h3><div class="panel" style="margin:18px 0;padding:16px;border:1px solid #59615b;border-radius:16px;background:#ffffff08"><h3 style="margin:0 0 12px">Участники игры</h3><div style="display:flex;gap:8px"><input id="playerInput" placeholder="Имя игрока" style="min-width:0;flex:1;padding:12px;border-radius:10px;border:1px solid #59615b;background:#202726;color:#fff;font:inherit"><button id="addPlayer" class="restart">Добавить</button></div><div id="playersList" class="muted" style="margin-top:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button id="generalRoundBtn" class="restart">Завершить общий круг</button><button id="newGameBtn" class="next">Начать новую игру</button></div><div id="roundInfo" class="muted" style="margin-top:9px"></div></div><div class="panel" style="margin:18px 0;padding:16px;border:1px solid #59615b;border-radius:16px;background:#ffffff08"><h3 style="margin:0 0 10px">Активные карты</h3><div id="activeList" class="muted">Пока нет активных карт.</div></div><div class="grid"><button class="cat" data-k="priv"><span>✦</span><b>ПРИВИЛЕГИИ</b><small>Неожиданные преимущества</small></button><button class="cat" data-k="sanc"><span>⚑</span><b>САНКЦИИ</b><small>Плата за риск и ошибки</small></button><button class="cat" data-k="epoch"><span>⌛</span><b>ЭПОХА</b><small>Время меняет правила</small></button><button class="cat" data-k="vip"><span>♛</span><b>ОЧЕНЬ ВАЖНАЯ ПЕРСОНА</b><small>Встречи и влияние</small></button></div><p class="muted">В каждой новой игре задания перемешиваются. Игроки, активные карты и круги сохраняются на этом устройстве.</p><button id="endGameHome" class="back">Завершить игру</button><button id="resetall" class="back">Сбросить прогресс колод</button></section>
-<section id="play" class="hide"><button id="back" class="back">← К выбору поля</button><div class="meta"><b id="name"></b><span id="count"></span></div><div class="bar"><i id="progress"></i></div><article class="card" id="card"></article><div class="actions"><button id="next" class="next">Следующее задание →</button><button id="restart" class="restart">Сначала колоду</button><button id="addActiveBtn" class="restart">Добавить в активные</button><button id="endGamePlay" class="restart">Завершить игру</button></div></section><p class="muted" style="text-align:center;margin-top:30px">СИЛАПОЛИЯ · ИГРАЙ С УМОМ, ДЕЙСТВУЙ СМЕЛО</p><div id="activeModal" class="hide" style="position:fixed;inset:0;background:#000b;z-index:10;padding:18px;align-items:center;justify-content:center"><div style="width:100%;max-width:440px;background:#202725;border:1px solid #68736b;border-radius:18px;padding:20px"><h3 style="margin-top:0">Добавить активную карту</h3><p id="modalCardTitle" class="muted"></p><label class="muted">Кому принадлежит карта</label><select id="ownerSelect" style="display:block;width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;background:#303936;color:#fff;border:1px solid #59615b;font:inherit"></select><label class="muted">Когда карта завершится</label><select id="durationSelect" style="display:block;width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;background:#303936;color:#fff;border:1px solid #59615b;font:inherit"><option value="personal">Через личные круги игрока</option><option value="general">Через общие круги игры</option><option value="condition">До выполнения условия</option><option value="game">До конца игры</option></select><div id="roundCountWrap"><label class="muted">Количество кругов</label><input id="roundCount" type="number" min="1" max="99" value="3" style="display:block;width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;background:#303936;color:#fff;border:1px solid #59615b;font:inherit"></div><div style="display:flex;gap:8px"><button id="saveActive" class="next">Сохранить</button><button id="cancelActive" class="restart">Отмена</button></div></div></div></main>
+<section id="home">
+<div class="homeIntro"><h2>Выберите выпавшую клетку</h2><span class="muted">4 колоды</span></div>
+<div class="grid">
+<button class="cat" data-k="priv"><span class="num">01 / КОЛОДА</span><span class="shape">●</span><b>ПРИВИЛЕГИИ</b><small>Преимущества и возможности</small></button>
+<button class="cat" data-k="sanc"><span class="num">02 / КОЛОДА</span><span class="shape">▲</span><b>САНКЦИИ</b><small>Последствия и ограничения</small></button>
+<button class="cat" data-k="epoch"><span class="num">03 / КОЛОДА</span><span class="shape">■</span><b>ЭПОХА</b><small>События, меняющие правила</small></button>
+<button class="cat" data-k="vip"><span class="num">04 / КОЛОДА</span><span class="shape">✳</span><b>ОЧЕНЬ ВАЖНАЯ ПЕРСОНА</b><small>Влияние и особые возможности</small></button>
+</div>
+<div class="topTools">
+<button id="showActiveHome" class="utility">Активные карты <span id="activeCountHome"></span></button>
+<button id="endGameHome" class="utility">Завершить игру</button>
+</div>
+<details class="manage">
+<summary>Участники и круги</summary>
+<div class="manageBody">
+<div class="inline"><input id="playerInput" placeholder="Имя игрока"><button id="addPlayer" class="restart">Добавить</button></div>
+<div id="playersList" class="muted" style="margin-top:10px"></div>
+<div class="roundBtns"><button id="generalRoundBtn" class="restart">Завершить общий круг</button><button id="newGameBtn" class="next">Начать новую игру</button></div>
+<div id="roundInfo" class="muted" style="margin-top:9px"></div>
+</div></details>
+<p class="muted" style="margin-top:14px">Прогресс каждой колоды сохраняется отдельно. Активные карты и круги не сбрасываются при переходе между категориями.</p>
+<button id="resetall" class="back">Сбросить прогресс колод</button>
+</section>
+<section id="play" class="hide"> class="hide"><button id="back" class="back">← К выбору поля</button><div class="meta"><b id="name"></b><span id="count"></span></div><div class="bar"><i id="progress"></i></div><article class="card" id="card"></article><div class="actions"><button id="next" class="next">Следующее задание →</button><button id="addActiveBtn" class="restart">Оставить активной</button><button id="restart" class="restart">Сначала колоду</button><button id="endGamePlay" class="restart">Завершить игру</button></div><button id="showActivePlay" class="utility">Посмотреть активные карты <span id="activeCountPlay"></span></button></section><p class="footer">СИЛАПОЛИЯ · ИГРАЙ С УМОМ, ДЕЙСТВУЙ СМЕЛО</p><div id="activeModal" class="modal"><div class="modalBox"><h3>Сохранить карту</h3><p id="modalCardTitle" class="muted"></p><label>Кому принадлежит карта</label><select id="ownerSelect"></select><label>Когда карта завершится</label><select id="durationSelect"><option value="personal">Через личные круги игрока</option><option value="general">Через общие круги игры</option><option value="condition">До выполнения условия</option><option value="game">До конца игры</option></select><div id="roundCountWrap"><label>Количество кругов</label><input id="roundCount" type="number" min="1" max="99" value="3"></div><div class="modalActions"><button id="saveActive" class="next">Оставить активной</button><button id="doneImmediately" class="restart">Выполнена сразу</button></div><button id="cancelActive" class="back">Отмена</button></div></div>
+<div id="activeListModal" class="modal"><div class="modalBox"><h3>Активные карты <span id="activeCountModal" class="muted"></span></h3><div id="activeList" class="muted">Пока нет активных карт.</div><button id="closeActiveList" class="next" style="width:100%;margin-top:12px">Вернуться к игре</button></div></div>
+</main>
 <script>const D={
 priv:[
 ["Золотой пропуск","Выбери: немедленно получи 300 ₽ из банка или один раз бесплатно пройди мимо денежного платежа за клетку."],
@@ -109,10 +178,12 @@ function renderPlayers(){
 }
 function renderActive(){
  const el=document.getElementById("activeList");
+ const count=gameData.active.length;
+ ["activeCountHome","activeCountPlay","activeCountModal"].forEach(id=>{const node=document.getElementById(id);if(node)node.textContent=count?"· "+count:"";});
  if(!gameData.active.length){el.textContent="Пока нет активных карт.";return}
  el.innerHTML=gameData.active.map((a,i)=>{
  let remain=a.type==="personal"?a.remaining+" личн. круг(а) · "+a.owner:a.type==="general"?a.remaining+" общ. круг(а)":a.type==="condition"?"До выполнения условия":"До конца игры";
- return '<div style="padding:12px 0;border-bottom:1px solid #ffffff20"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+safeText(a.title)+'</b><button data-finish="'+i+'" class="restart" style="padding:6px 9px">Завершить</button></div><div style="margin:5px 0;color:#e5c875">'+safeText(a.owner)+' · '+remain+'</div><div style="line-height:1.5">'+safeText(a.effect)+'</div></div>'
+ return '<div class="activeEntry"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><strong>'+safeText(a.title)+'</strong><button data-finish="'+i+'" class="restart" style="padding:7px 9px;font-size:12px">Выполнена</button></div><div class="activeMeta">'+safeText(a.owner)+' · '+remain+'</div><p>'+safeText(a.effect)+'</p></div>'
  }).join("");
  el.querySelectorAll("[data-finish]").forEach(b=>b.onclick=()=>{let idx=Number(b.dataset.finish);if(confirm("Отметить карту как выполненную и убрать из активных?")){gameData.active.splice(idx,1);persistGame();renderActive()}});
 }
@@ -123,6 +194,8 @@ function finishPersonalRound(name){if(!gameData.started||gameData.finished){aler
 function startNewGame(){if(gameData.started&&!gameData.finished&&!confirm("Начать новую игру? Текущие активные карты и прогресс будут завершены."))return;gameData.order={};Object.keys(D).forEach(key=>gameData.order[key]=shuffleList(D[key].map((_,i)=>i)));pos={};save();gameData.generalRound=1;gameData.playerRounds={};gameData.players.forEach(p=>gameData.playerRounds[p]=0);gameData.active=[];gameData.started=true;gameData.finished=false;persistGame();renderGame();if(!play.classList.contains("hide"))draw();alert("Новая игра началась! Порядок заданий перемешан.")}
 function finishGame(){if(!gameData.started||gameData.finished){alert("Сейчас нет активной игры.");return}if(!confirm("Завершить игру? Активные карты будут закрыты. Для следующей игры задания перемешаются заново."))return;gameData.active=[];gameData.finished=true;persistGame();renderGame();alert("Игра завершена. Нажми «Начать новую игру», чтобы перемешать задания.")}
 function showActiveModal(){if(!gameData.players.length){alert("Сначала добавь имена игроков на главной странице.");return}let card=currentCard();if(!card){alert("Нет открытой карточки.");return}document.getElementById("modalCardTitle").textContent=card[0]+" — "+card[1];document.getElementById("ownerSelect").innerHTML=gameData.players.map(p=>'<option value="'+safeText(p)+'">'+safeText(p)+'</option>').join("");document.getElementById("durationSelect").value=k==="epoch"?"general":"personal";document.getElementById("roundCount").value=3;document.getElementById("roundCountWrap").style.display="block";document.getElementById("activeModal").style.display="flex"}
+function showActiveList(){renderActive();document.getElementById("activeListModal").style.display="flex"}
+function closeActiveList(){document.getElementById("activeListModal").style.display="none"}
 function closeActiveModal(){document.getElementById("activeModal").style.display="none"}
 document.getElementById("addPlayer").onclick=addPlayer;
 document.getElementById("playerInput").addEventListener("keydown",e=>{if(e.key==="Enter")addPlayer()});
@@ -131,9 +204,13 @@ document.getElementById("newGameBtn").onclick=startNewGame;
 document.getElementById("endGameHome").onclick=finishGame;
 document.getElementById("endGamePlay").onclick=finishGame;
 document.getElementById("addActiveBtn").onclick=showActiveModal;
+document.getElementById("showActiveHome").onclick=showActiveList;
+document.getElementById("showActivePlay").onclick=showActiveList;
+document.getElementById("closeActiveList").onclick=closeActiveList;
 document.getElementById("cancelActive").onclick=closeActiveModal;
 document.getElementById("durationSelect").onchange=e=>{document.getElementById("roundCountWrap").style.display=["personal","general"].includes(e.target.value)?"block":"none"};
-document.getElementById("saveActive").onclick=()=>{const owner=document.getElementById("ownerSelect").value,type=document.getElementById("durationSelect").value,count=Math.max(1,Math.min(99,Number(document.getElementById("roundCount").value)||1)),card=currentCard();if(!card)return;gameData.active.push({id:Date.now()+Math.random(),owner,title:card[0],effect:card[1],type,remaining:["personal","general"].includes(type)?count:null});persistGame();renderActive();closeActiveModal();alert("Карта добавлена в активные.")};
+document.getElementById("saveActive").onclick=()=>{const owner=document.getElementById("ownerSelect").value,type=document.getElementById("durationSelect").value,count=Math.max(1,Math.min(99,Number(document.getElementById("roundCount").value)||1)),card=currentCard();if(!card)return;gameData.active.push({id:Date.now()+Math.random(),owner,title:card[0],effect:card[1],type,remaining:["personal","general"].includes(type)?count:null});persistGame();renderActive();closeActiveModal();alert("Карта сохранена среди активных. Прогресс колоды не изменён.");};
+document.getElementById("doneImmediately").onclick=()=>{if(!currentCard())return;pos[k]=(pos[k]||0)+1;save();closeActiveModal();draw();};
 const previousOpen=open;
 open=function(x){if(gameData.finished){alert("Игра завершена. Сначала начни новую игру.");return}if(!gameData.started){alert("Сначала нажми «Начать новую игру».");return}previousOpen(x)};
 draw=function(){
