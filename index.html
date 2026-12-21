@@ -235,19 +235,19 @@ draw=function(){
  document.getElementById("count").textContent=i>=20?"ГОТОВО":(i+1)+" / 20";
  document.getElementById("progress").style.width=i/20*100+"%";
  let c=document.getElementById("card"),n=document.getElementById("next"),button=document.getElementById("addActiveBtn");
- if(i>=20){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты. Можно начать сначала.</div>';n.disabled=true;n.textContent="Колода завершена";if(button)button.style.display="none";return}
+ if(i>=20){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты. Можно начать сначала.</div>';n.disabled=true;n.textContent="Колода завершена";if(button)button.style.display="none";document.getElementById("hideVipBtn").classList.add("hide");return}
  n.disabled=false;n.textContent=i===19?"Завершить колоду":"Следующее задание →";
  let item=currentCard();
  if(k==="vip"&&!vipUnlocked){
    c.innerHTML='<div class="done"><b>Личная карточка</b><p>Выбери игрока, который получил эту карту. Он должен сам ввести свой трёхзначный PIN.</p><label style="display:block;text-align:left;margin:16px 0 6px;font-weight:900">Получатель карты</label><select id="vipRecipient" style="width:100%;padding:12px;border:2px solid #080808;background:#fff;color:#080808">'+gameData.players.map(p=>'<option value="'+safeText(p)+'">'+safeText(p)+'</option>').join('')+'</select><label style="display:block;text-align:left;margin:12px 0 6px;font-weight:900">Личный PIN</label><input id="vipPinInput" type="password" inputmode="numeric" maxlength="3" placeholder="•••" style="width:100%;padding:12px;border:2px solid #080808;text-align:center;letter-spacing:.4em"><button id="vipUnlockBtn" class="next" style="width:100%;margin-top:14px">Открыть карточку</button></div>';
    const recipient=document.getElementById("vipRecipient");if(!gameData.players.length){c.querySelector(".done").innerHTML='<b>Нет участников</b><p>Сначала добавьте игроков и их личные PIN-коды в разделе «Участники и круги».</p>'}
    const unlock=document.getElementById("vipUnlockBtn");if(unlock)unlock.onclick=()=>{const who=recipient.value,pin=document.getElementById("vipPinInput").value;if(!who){alert("Сначала добавь участников.");return}if(!/^\d{3}$/.test(pin)){alert("Введи PIN из трёх цифр.");return}if(checkPlayerPin(who,pin)){vipOwner=who;vipUnlocked=true;draw()}else alert("Неверный PIN.")};
-   if(button)button.style.display="none";document.getElementById("hideVipBtn").style.display="none";return;
+   if(button)button.style.display="none";document.getElementById("hideVipBtn").classList.add("hide");return;
  }
  c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
  c.querySelector(".tag").textContent=N[k]+" · КАРТОЧКА "+(i+1);
  c.querySelector("h1").textContent=item[0];c.querySelector(".effect").textContent=item[1];
- if(button)button.style.display="block";document.getElementById("hideVipBtn").style.display=k==="vip"?"block":"none";
+ if(button)button.style.display="block";document.getElementById("hideVipBtn").classList.toggle("hide",k!=="vip");
 };
 document.getElementById("next").onclick=()=>{if(gameData.finished)return;if(k==="vip"){vipUnlocked=false;vipOwner=""}pos[k]=(pos[k]||0)+1;save();draw()};
 document.getElementById("hideVipBtn").onclick=()=>{vipUnlocked=false;vipOwner="";draw()};
