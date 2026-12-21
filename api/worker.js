@@ -333,32 +333,38 @@ async function getState(request, env, code) {
 async function selfTest(request, env, code) {
   if (!await hostAuth(request, env, code)) return fail("Только организатор может запустить проверку.", 403);
   let testCode = null;
+  let stage = "создание временной комнаты";
   const checks = [];
   const check = (name, passed, details = "") => checks.push({ name, passed: !!passed, details });
   try {
     const created = await createRoom(env);
     const roomData = await created.json();
-    if (!roomData.code || !roomData.hostToken) throw new Error("Не удалось создать временную тестовую комнату.");
+    if (!roomData.code || !roomData.hostToken) throw new Error(roomData.error || "Не удалось создать временную тестовую комнату.");
     testCode = roomData.code;
 
+    stage = "добавление тестовых игроков";
     const join = async name => {
       const response = await joinRoom(new Request("https://local/api/join", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: testCode, name })
       }), env);
       const data = await response.json();
-      if (!data.playerToken) throw new Error("Не удалось добавить тестового игрока: " + name);
+      if (!data.playerToken) throw new Error("Не удалось добавить тестового игрока " + name + ": " + (data.error || "неизвестная ошибка"));
       return data;
     };
     const p1 = await join("Тест Игрок 1");
     const p2 = await join("Тест Игрок 2");
+    check("Создание комнаты и подключение двух игроков", true, "Временная комната создана.");
 
+    stage = "запуск тестовой игры";
     const started = await startGame(new Request("https://local/api/" + testCode + "/start", {
       method: "POST", headers: { "X-Host-Token": roomData.hostToken }
-    }), env);
+    }), env, testCode);
     const startedData = await started.json();
-    if (!startedData.ok) throw new Error("Не удалось запустить тестовую игру.");
+    if (!startedData.ok) throw new Error(startedData.error || "Не удалось запустить тестовую игру.");
+    check("Запуск игры", true, "Тестовая игра активна.");
 
+    stage = "раздача карт";
     const draw = async (playerToken, category) => {
       const response = await drawCard(new Request("https://local/api/" + testCode + "/draw", {
         method: "POST",
@@ -369,15 +375,15 @@ async function selfTest(request, env, code) {
       if (!data.id) throw new Error("Раздача " + category + ": " + (data.error || "ошибка"));
       return data;
     };
-
     const dealt = {};
     for (const category of ["priv", "sanc", "epoch", "vip"]) {
-      const pair = await Promise.all([draw(p1.playerToken, category), draw(p2.playerToken, category)]);
-      dealt[category] = pair;
-      check("Уникальность колоды " + category, pair[0].cardId !== pair[1].cardId,
-        "Игрокам выданы разные карты.");
+      const first = await draw(p1.playerToken, category);
+      const second = await draw(p2.playerToken, category);
+      dealt[category] = [first, second];
+      check("Уникальность колоды " + category, first.cardId !== second.cardId, "Игрокам выданы разные карты.");
     }
 
+    stage = "проверка видимости и приватности";
     const state1Response = await getState(new Request("https://local/api/" + testCode + "/state", {
       headers: { "Authorization": "Bearer " + p1.playerToken }
     }), env, testCode);
@@ -386,7 +392,9 @@ async function selfTest(request, env, code) {
     }), env, testCode);
     const state1 = await state1Response.json();
     const state2 = await state2Response.json();
-
+    if (!state1.myCards || !state2.myCards || !state1.sharedCards || !state2.sharedCards) {
+      throw new Error("Сервер вернул неполное состояние игроков.");
+    }
     const p1Vip = state1.myCards.filter(c => c.category === "vip");
     const p2Vip = state2.myCards.filter(c => c.category === "vip");
     const vipPrivate = p1Vip.length === 1 && p2Vip.length === 1 &&
@@ -402,7 +410,9 @@ async function selfTest(request, env, code) {
     check("Общие карты видны обоим", shared1 === shared2 && state1.sharedCards.length === expectedShared,
       "Список обычных карт совпадает у обоих игроков.");
 
+    stage = "проверка синхронизации статусов";
     const p1Priv = state1.myCards.find(c => c.category === "priv");
+    if (!p1Priv) throw new Error("Не найдена тестовая карта привилегии игрока 1.");
     const statusResponse = await updateCard(new Request("https://local/api/" + testCode + "/cards/" + p1Priv.id + "/status", {
       method: "POST",
       headers: { "Authorization": "Bearer " + p1.playerToken, "Content-Type": "application/json" },
@@ -416,17 +426,18 @@ async function selfTest(request, env, code) {
     const synced = statusData.ok && state2After.sharedCards.some(c => c.id === p1Priv.id && c.active === true);
     check("Синхронизация статуса", synced, "Изменение статуса Игрока 1 видно Игроку 2.");
 
-    check("Колоды загружены", ["priv", "sanc", "epoch", "vip"].every(k => Array.isArray(dealt[k]) && dealt[k].length === 2),
-      "Проверены все четыре категории.");
-
     return json({
       ok: checks.every(c => c.passed),
-      testRoom: "Временная комната удалена после проверки",
       checks,
-      note: "Основная комната и её карты не изменялись."
+      note: "Временная тестовая комната удалена. Основная комната не изменялась."
     });
   } catch (error) {
-    return json({ ok: false, checks, error: error && error.message ? error.message : "Ошибка проверки" }, 500);
+    return json({
+      ok: false,
+      stage,
+      checks,
+      error: error && error.message ? error.message : "Ошибка проверки"
+    }, 500);
   } finally {
     if (testCode) {
       try { await env.DB.prepare("DELETE FROM rooms WHERE code = ?").bind(testCode).run(); } catch {}
