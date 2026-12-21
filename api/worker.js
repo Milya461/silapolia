@@ -203,6 +203,20 @@ async function joinRoom(request, env) {
   }
   return json({ playerId: id, playerToken: token, code, name }, 201);
 }
+async function recoverPlayer(request, env, code) {
+  if (!await hostAuth(request, env, code)) return fail("Только организатор может восстановить доступ игрока.", 403);
+  const data = await body(request);
+  const name = data && String(data.name || "").trim();
+  if (!name) return fail("Укажи имя игрока.");
+  const player = await env.DB.prepare(
+    "SELECT id, name FROM players WHERE room_code = ? AND name = ? COLLATE NOCASE"
+  ).bind(code, name).first();
+  if (!player) return fail("Игрок с таким именем не найден.", 404);
+  const playerToken = randomToken();
+  await env.DB.prepare("UPDATE players SET token_hash = ? WHERE id = ? AND room_code = ?")
+    .bind(await hash(playerToken), player.id, code).run();
+  return json({ ok: true, playerId: player.id, name: player.name, playerToken });
+}
 async function startGame(request, env, code) {
   if (!await hostAuth(request, env, code)) return fail("Только организатор может начать игру.", 403);
   const room = await env.DB.prepare("SELECT code FROM rooms WHERE code = ?").bind(code).first();
@@ -338,6 +352,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/join") return await joinRoom(request, env);
       if (parts[0] !== "api" || parts.length < 2) return fail("СИЛАПОЛИЯ API работает.", 404);
       const code = String(parts[1] || "").toUpperCase();
+      if (request.method === "POST" && parts[2] === "recover-player") return await recoverPlayer(request, env, code);
       if (request.method === "POST" && parts[2] === "start") return await startGame(request, env, code);
       if (request.method === "POST" && parts[2] === "end") return await endGame(request, env, code);
       if (request.method === "GET" && parts[2] === "state") return await getState(request, env, code);
