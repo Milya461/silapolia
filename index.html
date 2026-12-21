@@ -179,7 +179,7 @@ Object.keys(D).forEach(key=>{if(!Array.isArray(gameData.order[key])||gameData.or
 function currentCard(){let i=pos[k]||0;return i<20?D[k][gameData.order[k][i]]:null}
 function safeText(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function ensurePlayerPin(name){if(!gameData.pins[name]){const created=prompt("У игрока "+name+" ещё нет PIN. Пусть он сам придумает три цифры.");if(created===null)return false;if(!/^\d{3}$/.test(created)){alert("PIN должен состоять ровно из трёх цифр.");return false}gameData.pins[name]=created;persistGame()}return true}
-function checkPlayerPin(name,value){return ensurePlayerPin(name)&&String(value)===String(gameData.pins[name])}
+function checkPlayerPin(name,value){if(!gameData.pins[name]){if(!/^\d{3}$/.test(String(value)))return false;const again=prompt("Повтори этот PIN ещё раз, чтобы сохранить его для игрока "+name+".");if(again!==String(value)){alert("PIN не совпал. Попробуй ещё раз.");return false}gameData.pins[name]=String(value);persistGame();return true}return String(value)===String(gameData.pins[name])}
 function renderPlayers(){
  const list=document.getElementById("playersList");
  if(!gameData.players.length){list.textContent="Добавь имена участников, чтобы привязывать к ним карты.";return}
