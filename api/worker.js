@@ -330,6 +330,110 @@ async function getState(request, env, code) {
     sharedCards
   });
 }
+async function selfTest(request, env, code) {
+  if (!await hostAuth(request, env, code)) return fail("Только организатор может запустить проверку.", 403);
+  let testCode = null;
+  const checks = [];
+  const check = (name, passed, details = "") => checks.push({ name, passed: !!passed, details });
+  try {
+    const created = await createRoom(env);
+    const roomData = await created.json();
+    if (!roomData.code || !roomData.hostToken) throw new Error("Не удалось создать временную тестовую комнату.");
+    testCode = roomData.code;
+
+    const join = async name => {
+      const response = await joinRoom(new Request("https://local/api/join", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: testCode, name })
+      }), env);
+      const data = await response.json();
+      if (!data.playerToken) throw new Error("Не удалось добавить тестового игрока: " + name);
+      return data;
+    };
+    const p1 = await join("Тест Игрок 1");
+    const p2 = await join("Тест Игрок 2");
+
+    const started = await startGame(new Request("https://local/api/" + testCode + "/start", {
+      method: "POST", headers: { "X-Host-Token": roomData.hostToken }
+    }), env);
+    const startedData = await started.json();
+    if (!startedData.ok) throw new Error("Не удалось запустить тестовую игру.");
+
+    const draw = async (playerToken, category) => {
+      const response = await drawCard(new Request("https://local/api/" + testCode + "/draw", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + playerToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ category })
+      }), env, testCode);
+      const data = await response.json();
+      if (!data.id) throw new Error("Раздача " + category + ": " + (data.error || "ошибка"));
+      return data;
+    };
+
+    const dealt = {};
+    for (const category of ["priv", "sanc", "epoch", "vip"]) {
+      const pair = await Promise.all([draw(p1.playerToken, category), draw(p2.playerToken, category)]);
+      dealt[category] = pair;
+      check("Уникальность колоды " + category, pair[0].cardId !== pair[1].cardId,
+        "Игрокам выданы разные карты.");
+    }
+
+    const state1Response = await getState(new Request("https://local/api/" + testCode + "/state", {
+      headers: { "Authorization": "Bearer " + p1.playerToken }
+    }), env, testCode);
+    const state2Response = await getState(new Request("https://local/api/" + testCode + "/state", {
+      headers: { "Authorization": "Bearer " + p2.playerToken }
+    }), env, testCode);
+    const state1 = await state1Response.json();
+    const state2 = await state2Response.json();
+
+    const p1Vip = state1.myCards.filter(c => c.category === "vip");
+    const p2Vip = state2.myCards.filter(c => c.category === "vip");
+    const vipPrivate = p1Vip.length === 1 && p2Vip.length === 1 &&
+      !state1.sharedCards.some(c => c.category === "vip") &&
+      !state2.sharedCards.some(c => c.category === "vip") &&
+      !state1.myCards.some(c => c.id === p2Vip[0].id) &&
+      !state2.myCards.some(c => c.id === p1Vip[0].id);
+    check("Приватность VIP", vipPrivate, "Каждый видит только свою VIP-карту.");
+
+    const shared1 = state1.sharedCards.map(c => c.id).sort((a,b) => a-b).join(",");
+    const shared2 = state2.sharedCards.map(c => c.id).sort((a,b) => a-b).join(",");
+    const expectedShared = ["priv", "sanc", "epoch"].reduce((sum, category) => sum + dealt[category].length, 0);
+    check("Общие карты видны обоим", shared1 === shared2 && state1.sharedCards.length === expectedShared,
+      "Список обычных карт совпадает у обоих игроков.");
+
+    const p1Priv = state1.myCards.find(c => c.category === "priv");
+    const statusResponse = await updateCard(new Request("https://local/api/" + testCode + "/cards/" + p1Priv.id + "/status", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + p1.playerToken, "Content-Type": "application/json" },
+      body: JSON.stringify({ active: true })
+    }), env, testCode, p1Priv.id);
+    const statusData = await statusResponse.json();
+    const state2AfterResponse = await getState(new Request("https://local/api/" + testCode + "/state", {
+      headers: { "Authorization": "Bearer " + p2.playerToken }
+    }), env, testCode);
+    const state2After = await state2AfterResponse.json();
+    const synced = statusData.ok && state2After.sharedCards.some(c => c.id === p1Priv.id && c.active === true);
+    check("Синхронизация статуса", synced, "Изменение статуса Игрока 1 видно Игроку 2.");
+
+    check("Колоды загружены", ["priv", "sanc", "epoch", "vip"].every(k => Array.isArray(dealt[k]) && dealt[k].length === 2),
+      "Проверены все четыре категории.");
+
+    return json({
+      ok: checks.every(c => c.passed),
+      testRoom: "Временная комната удалена после проверки",
+      checks,
+      note: "Основная комната и её карты не изменялись."
+    });
+  } catch (error) {
+    return json({ ok: false, checks, error: error && error.message ? error.message : "Ошибка проверки" }, 500);
+  } finally {
+    if (testCode) {
+      try { await env.DB.prepare("DELETE FROM rooms WHERE code = ?").bind(testCode).run(); } catch {}
+    }
+  }
+}
+
 async function updateCard(request, env, code, id) {
   const player = await playerAuth(request, env);
   if (!player || player.room_code !== code) return fail("Нужно заново войти в комнату.", 401);
@@ -353,6 +457,7 @@ export default {
       if (parts[0] !== "api" || parts.length < 2) return fail("СИЛАПОЛИЯ API работает.", 404);
       const code = String(parts[1] || "").toUpperCase();
       if (request.method === "POST" && parts[2] === "recover-player") return await recoverPlayer(request, env, code);
+      if (request.method === "POST" && parts[2] === "self-test") return await selfTest(request, env, code);
       if (request.method === "POST" && parts[2] === "start") return await startGame(request, env, code);
       if (request.method === "POST" && parts[2] === "end") return await endGame(request, env, code);
       if (request.method === "GET" && parts[2] === "state") return await getState(request, env, code);
