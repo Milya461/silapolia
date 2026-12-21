@@ -82,26 +82,32 @@ button,input,select{font:inherit}button{cursor:pointer}
 </main>
 <script>const D={
 priv:[
-["Золотой пропуск","Выбери: немедленно получи 300 ₽ из банка или один раз бесплатно пройди мимо денежного платежа за клетку."],
-["Тайный инвестор","Выбери своё предприятие. При следующем получении аренды с него добавь 300 ₽ из банка."],
-["Удачный торг","До конца своего следующего хода при покупке свободного объекта получи скидку 20%, но не более 500 ₽."],
+["Золотой пропуск","Выбери любого игрока: следующий денежный платёж за тебя он оплачивает из своих средств."],
+["Тайный инвестор","Заплати 200 ₽ в банк и получи 500 ₽ при следующем прохождении стартовой клетки."],
+["Удачный торг","Получи право один раз купить свободный объект по цене на 100 ₽ ниже."],
+["Удачный торг","Брось кубик: получи из банка сумму, равную результату × 100 ₽."],
 ["Страховой полис","Сохрани карту до первой санкции с денежным штрафом: она отменит этот штраф. После применения сбрось карту."],
 ["Второй шанс","Перебрось один свой бросок кубика. Второй результат обязателен."],
-["Покровитель города","Получи 100 ₽ за каждый свой объект, но не более 500 ₽."],
+["Покровитель города","Получи 100 ₽ за каждого участника игры, максимум 400 ₽."],
+["Покровитель города","Получи 500 ₽, если у тебя меньше всех предприятий."],
+["Покровитель города","Получи 300 ₽, если у тебя меньше всех объектов."],
 ["Быстрый маршрут","Переместись вперёд на 2 клетки. Если на новой клетке есть эффект, выполни его."],
-["Дипломатический иммунитет","Выбери игрока. До твоего следующего хода он не может назначить тебе обмен или потребовать сделку; обычные платежи действуют."],
-["Премия за активность","Если за последний круг ты купил объект — получи 500 ₽. Если нет — переместись вперёд на 2 клетки."],
+["Дипломатический иммунитет","Выбери игрока: он не может отказаться от следующего твоего предложения обмена."],
+["Премия за активность","Если за последний круг ты не покупал ничего — получи 400 ₽."],
 ["Счастливый билет","Брось кубик: 1–2 — получи 100 ₽; 3–4 — 300 ₽; 5–6 — 500 ₽."],
 ["Защита собственности","Выбери один свой объект: он защищён от следующей карты или эффекта, который заставляет его потерять или передать. Аренда и обычные платежи сохраняются."],
 ["Сделка века","Предложи любому игроку обмен объектами. Если он согласится, каждый получает из банка по 200 ₽; если откажется — ты получаешь 200 ₽."],
-["Каникулы от налогов","Следующий обязательный платёж в банк уменьши на 300 ₽. Если платёж меньше — не плати его."],
+["Каникулы от налогов","Следующий доход от стартовой клетки увеличь на 150 ₽."],
+["Каникулы от налогов","Получи 500 ₽, если твои наличные меньше 600 ₽."],
 ["Репутационный капитал","Получи 200 ₽ за каждое своё предприятие, максимум 500 ₽."],
 ["Вне очереди","Сразу после текущего хода сделай дополнительный ход. Эффект клетки выполни как обычно."],
-["Выгодная страховка","Заплати 100 ₽ сейчас. При следующем денежном штрафе получи из банка компенсацию до 500 ₽, но не больше самого штрафа."],
+["Выгодная страховка","Заплати 100 ₽ сейчас и получи 400 ₽ после следующего прохождения стартовой клетки."],
+["Выгодная страховка","Получи 300 ₽, если до следующего своего хода не получишь арендный доход."],
+["Выгодная страховка","Брось кубик: при результате 5–6 получи 500 ₽, при 3–4 — 300 ₽, при 1–2 — ничего."],
 ["Секретный покупатель","Выбери свободный объект. До конца круга только ты можешь купить его по обычной цене."],
 ["Щедрый партнёр","Получи 300 ₽. Затем можешь подарить любому игроку 100 ₽ и получить от банка ещё 200 ₽."],
 ["Удачная оценка","Выбери один свой объект: при следующей уплате аренды за него соперник получит на 300 ₽ меньше, а ты сохранишь эту сумму."],
-["Большая удача","Выбери одно: получить 500 ₽, передвинуться на 3 клетки вперёд или отменить одну санкцию без денежного штрафа."]
+["Большая удача","Получи 300 ₽ и передвинься на 3 клетки вперёд."]
 ],
 sanc:[
 ["Налоговая проверка","Заплати в банк 300 ₽. Если у тебя больше всех объектов, заплати 500 ₽."],
@@ -167,7 +173,7 @@ epoch:[
 ["ЛЕГЕНДА БИЗНЕСА","Один раз бесплатно получить любое свободное предприятие стоимостью до 300 ₽.\nОдин раз удвоить доход от аренды всех своих предприятий на один круг."],
 ["СЕРЫЙ МИЛЛИОНЕР","Один раз за игру потребовать от любого игрока 20% его наличных, но не более 500 ₽.\nОдин раз за игру получить 500 ₽ из банка, если у тебя меньше наличных, чем у любого другого игрока."],
 ["МАСТЕР ВЛИЯНИЯ","Один раз выбрать игрока, который передаст тебе все деньги, полученные от банка при следующем доходе.\nОдин раз заставить любого игрока отказаться от покупки предприятия."]
-]},N={priv:"ПРИВИЛЕГИИ",sanc:"САНКЦИИ",epoch:"ЭПОХА",vip:"ОЧЕНЬ ВАЖНАЯ ПЕРСОНА"};let pos={};try{pos=JSON.parse(localStorage.silaPos||"{}")}catch(e){}let k="priv";function save(){localStorage.silaPos=JSON.stringify(pos)}function draw(){let i=pos[k]||0;document.getElementById("name").textContent=N[k];document.getElementById("count").textContent=i>=20?"ГОТОВО":(i+1)+" / 20";document.getElementById("progress").style.width=i/20*100+"%";let c=document.getElementById("card"),n=document.getElementById("next");if(i>=20){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты. Можно начать сначала.</div>';n.disabled=true;n.textContent="Колода завершена";return}n.disabled=false;n.textContent=i===19?"Завершить колоду":"Следующее задание →";let [title,effect]=D[k][i];c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';c.querySelector(".tag").textContent="ЗАДАНИЕ "+(i+1);c.querySelector("h1").textContent=title;c.querySelector(".effect").textContent=effect}function open(x){k=x;home.classList.add("hide");play.classList.remove("hide");draw();scrollTo(0,0)}document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>open(b.dataset.k));back.onclick=()=>{vipUnlocked=false;vipOwner="";play.classList.add("hide");home.classList.remove("hide")};next.onclick=()=>{pos[k]=(pos[k]||0)+1;save();draw()};restart.onclick=()=>{if(confirm("Начать эту колоду сначала?")){pos[k]=0;save();draw()}};resetall.onclick=()=>{if(confirm("Сбросить прогресс всех колод?")){pos={};save();alert("Готово")}};
+]},N={priv:"ПРИВИЛЕГИИ",sanc:"САНКЦИИ",epoch:"ЭПОХА",vip:"ОЧЕНЬ ВАЖНАЯ ПЕРСОНА"};let pos={};try{pos=JSON.parse(localStorage.silaPos||"{}")}catch(e){}let k="priv";function save(){localStorage.silaPos=JSON.stringify(pos)}function draw(){let i=pos[k]||0;document.getElementById("name").textContent=N[k];document.getElementById("count").textContent=i>=D[k].length?"ГОТОВО":(i+1)+" / "+D[k].length;document.getElementById("progress").style.width=i/D[k].length*100+"%";let c=document.getElementById("card"),n=document.getElementById("next");if(i>=D[k].length){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты. Можно начать сначала.</div>';n.disabled=true;n.textContent="Колода завершена";return}n.disabled=false;n.textContent=i===D[k].length-1?"Завершить колоду":"Следующее задание →";let [title,effect]=D[k][i];c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';c.querySelector(".tag").textContent="ЗАДАНИЕ "+(i+1);c.querySelector("h1").textContent=title;c.querySelector(".effect").textContent=effect}function open(x){k=x;home.classList.add("hide");play.classList.remove("hide");draw();scrollTo(0,0)}document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>open(b.dataset.k));back.onclick=()=>{vipUnlocked=false;vipOwner="";play.classList.add("hide");home.classList.remove("hide")};next.onclick=()=>{pos[k]=(pos[k]||0)+1;save();draw()};restart.onclick=()=>{if(confirm("Начать эту колоду сначала?")){pos[k]=0;save();draw()}};resetall.onclick=()=>{if(confirm("Сбросить прогресс всех колод?")){pos={};save();alert("Готово")}};
 const GAME_KEY="silaGameData";
 let gameData;try{gameData=JSON.parse(localStorage.getItem(GAME_KEY)||"null")}catch(e){gameData=null}
 if(!gameData)gameData={players:[],pins:{},generalRound:1,playerRounds:{},active:[],order:{},started:false,finished:false};
@@ -176,7 +182,7 @@ let vipUnlocked=false,vipOwner="",revealedActive={};
 function persistGame(){localStorage.setItem(GAME_KEY,JSON.stringify(gameData))}
 function shuffleList(a){let x=a.slice();for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 Object.keys(D).forEach(key=>{if(!Array.isArray(gameData.order[key])||gameData.order[key].length!==D[key].length)gameData.order[key]=D[key].map((_,i)=>i)});
-function currentCard(){let i=pos[k]||0;return i<20?D[k][gameData.order[k][i]]:null}
+function currentCard(){let i=pos[k]||0;return i<D[k].length?D[k][gameData.order[k][i]]:null}
 function safeText(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function ensurePlayerPin(name){if(!gameData.pins[name]){const created=prompt("У игрока "+name+" ещё нет PIN. Пусть он сам придумает три цифры.");if(created===null)return false;if(!/^\d{3}$/.test(created)){alert("PIN должен состоять ровно из трёх цифр.");return false}gameData.pins[name]=created;persistGame()}return true}
 function checkPlayerPin(name,value){if(!gameData.pins[name]){if(!/^\d{3}$/.test(String(value)))return false;const again=prompt("Повтори этот PIN ещё раз, чтобы сохранить его для игрока "+name+".");if(again!==String(value)){alert("PIN не совпал. Попробуй ещё раз.");return false}gameData.pins[name]=String(value);persistGame();return true}return String(value)===String(gameData.pins[name])}
