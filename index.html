@@ -337,7 +337,7 @@ async function drawSharedCard(){
   document.getElementById("name").textContent=N[k];document.getElementById("count").textContent="ТВОЯ КАРТА";
   const c=document.getElementById("card");c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
   c.querySelector(".tag").textContent=N[k]+" · КАРТА";c.querySelector("h1").textContent=roomCurrent.title;c.querySelector(".effect").textContent=roomCurrent.effect;
-  document.getElementById("next").textContent="Получить следующую карту →";document.getElementById("addActiveBtn").style.display="block";document.getElementById("restart").style.display="block";
+  document.getElementById("next").style.display="block";document.getElementById("next").textContent="Получить следующую карту →";document.getElementById("addActiveBtn").style.display="block";document.getElementById("restart").style.display="block";
   document.getElementById("hideVipBtn").style.display=k==="vip"?"block":"none";await refreshRoom(false);
  }catch(e){alert(e.message)}
 }
