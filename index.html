@@ -173,8 +173,10 @@ epoch:[
 ["СЕРЫЙ МИЛЛИОНЕР","Один раз за игру потребовать от любого игрока 20% его наличных, но не более 500 ₽.\nОдин раз за игру получить 500 ₽ из банка, если у тебя меньше наличных, чем у любого другого игрока."],
 ["МАСТЕР ВЛИЯНИЯ","Один раз выбрать игрока, который передаст тебе все деньги, полученные от банка при следующем доходе.\nОдин раз заставить любого игрока отказаться от покупки предприятия."]
 ]},N={priv:"ПРИВИЛЕГИИ",sanc:"САНКЦИИ",epoch:"ЭПОХА",vip:"ОЧЕНЬ ВАЖНАЯ ПЕРСОНА"};let pos={};try{pos=JSON.parse(localStorage.silaPos||"{}")}catch(e){}
+let pending={};try{pending=JSON.parse(localStorage.silaPending||"{}")}catch(e){}
+let vipHidden=false;
 let k="priv";
-function save(){localStorage.silaPos=JSON.stringify(pos)}
+function save(){localStorage.silaPos=JSON.stringify(pos);localStorage.silaPending=JSON.stringify(pending)}
 const GAME_KEY="silaGameData";
 let gameData;try{gameData=JSON.parse(localStorage.getItem(GAME_KEY)||"null")}catch(e){gameData=null}
 if(!gameData)gameData={players:[],active:[],order:{},started:false,finished:false};
@@ -202,16 +204,16 @@ function renderActive(){
 }
 function renderGame(){renderPlayers();renderActive();document.getElementById("newGameBtn").textContent=gameData.started&&!gameData.finished?"Начать новую игру заново":"Начать новую игру"}
 function addPlayer(){const inp=document.getElementById("playerInput"),name=inp.value.trim();if(!name)return;if(gameData.players.some(p=>p.toLowerCase()===name.toLowerCase())){alert("Такой игрок уже добавлен.");return}gameData.players.push(name);inp.value="";persistGame();renderPlayers()}
-function startNewGame(){if(gameData.started&&!gameData.finished&&!confirm("Начать новую игру? Текущие активные карты и прогресс будут завершены."))return;gameData.order={};Object.keys(D).forEach(key=>gameData.order[key]=shuffleList(D[key].map((_,i)=>i)));pos={};save();gameData.active=[];gameData.started=true;gameData.finished=false;persistGame();renderGame();if(!play.classList.contains("hide"))draw();alert("Новая игра началась! Порядок заданий перемешан.")}
+function startNewGame(){if(gameData.started&&!gameData.finished&&!confirm("Начать новую игру? Текущие активные карты и прогресс будут завершены."))return;gameData.order={};Object.keys(D).forEach(key=>gameData.order[key]=shuffleList(D[key].map((_,i)=>i)));pos={};pending={};save();gameData.active=[];gameData.started=true;gameData.finished=false;persistGame();renderGame();if(!play.classList.contains("hide"))draw();alert("Новая игра началась! Порядок заданий перемешан.")}
 function finishGame(){if(!gameData.started||gameData.finished){alert("Сейчас нет активной игры.");return}if(!confirm("Завершить игру? Активные карты будут закрыты. Для следующей игры задания перемешаются заново."))return;gameData.active=[];gameData.finished=true;persistGame();renderGame();alert("Игра завершена. Нажми «Начать новую игру», чтобы перемешать задания.")}
-function advanceCard(){pos[k]=(pos[k]||0)+1;save();draw()}
+function queueNextCard(){if(pending[k])return;pending[k]=(pos[k]||0)+1;save();draw()}
 function showActiveModal(){const card=currentCard();if(!card){alert("Нет открытой карточки.");return}document.getElementById("modalCardTitle").textContent=card[0]+" — "+card[1];const owners=gameData.players.map(p=>'<option value="'+safeText(p)+'">'+safeText(p)+'</option>').join("");document.getElementById("ownerSelect").innerHTML='<option value="">Не назначать</option>'+owners;document.getElementById("ownerSelect").value=vipOwner||"";document.getElementById("activeModal").style.display="flex"}
 function showActiveList(){renderActive();document.getElementById("activeListModal").style.display="flex"}
 function closeActiveModal(){document.getElementById("activeModal").style.display="none"}
-function open(x){k=x;home.classList.add("hide");play.classList.remove("hide");draw();scrollTo(0,0)}
+function open(x){k=x;if(pending[k]){pos[k]=pending[k];delete pending[k];save()}vipHidden=false;home.classList.add("hide");play.classList.remove("hide");draw();scrollTo(0,0)}
 document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(gameData.finished){alert("Игра завершена. Сначала начни новую игру.");return}if(!gameData.started){alert("Сначала нажми «Начать новую игру».");return}open(b.dataset.k)});
-back.onclick=()=>{vipOwner="";play.classList.add("hide");home.classList.remove("hide")};
-next.onclick=()=>{if(gameData.finished)return;advanceCard()};
+back.onclick=()=>{vipOwner="";vipHidden=false;play.classList.add("hide");home.classList.remove("hide")};
+next.onclick=()=>{if(gameData.finished)return;queueNextCard()};
 document.getElementById("addPlayer").onclick=addPlayer;
 document.getElementById("playerInput").addEventListener("keydown",e=>{if(e.key==="Enter")addPlayer()});
 document.getElementById("newGameBtn").onclick=startNewGame;
@@ -222,19 +224,20 @@ document.getElementById("showActiveHome").onclick=showActiveList;
 document.getElementById("showActivePlay").onclick=showActiveList;
 document.getElementById("closeActiveList").onclick=()=>{document.getElementById("activeListModal").style.display="none";renderActive()};
 document.getElementById("cancelActive").onclick=closeActiveModal;
-document.getElementById("saveActive").onclick=()=>{const card=currentCard();if(!card)return;const owner=document.getElementById("ownerSelect").value;gameData.active.push({id:Date.now()+Math.random(),owner,title:card[0],effect:card[1],category:k});persistGame();renderActive();closeActiveModal();advanceCard()};
-document.getElementById("doneImmediately").onclick=()=>{if(!currentCard())return;closeActiveModal();advanceCard()};
-document.getElementById("restart").onclick=()=>{if(!currentCard())return;advanceCard()};
-document.getElementById("resetall").onclick=()=>{if(confirm("Сбросить прогресс всех колод? Игроки и активные карты останутся.")){pos={};save();draw();alert("Прогресс колод сброшен.")}};
+document.getElementById("saveActive").onclick=()=>{const card=currentCard();if(!card)return;const owner=document.getElementById("ownerSelect").value;gameData.active.push({id:Date.now()+Math.random(),owner,title:card[0],effect:card[1],category:k});persistGame();renderActive();closeActiveModal();queueNextCard()};
+document.getElementById("doneImmediately").onclick=()=>{if(!currentCard())return;closeActiveModal();queueNextCard()};
+document.getElementById("restart").onclick=()=>{if(!currentCard())return;queueNextCard()};
+document.getElementById("hideVipBtn").onclick=()=>{vipHidden=!vipHidden;draw()};
+document.getElementById("resetall").onclick=()=>{if(confirm("Сбросить прогресс всех колод? Игроки и активные карты останутся.")){pos={};pending={};save();draw();alert("Прогресс колод сброшен.")}};
 function draw(){
  const i=pos[k]||0,done=i>=D[k].length;
  document.getElementById("name").textContent=N[k];
  document.getElementById("count").textContent=done?"ГОТОВО":(i+1)+" / "+D[k].length;
  document.getElementById("progress").style.width=Math.min(100,i/D[k].length*100)+"%";
- const c=document.getElementById("card"),n=document.getElementById("next"),active=document.getElementById("addActiveBtn"),complete=document.getElementById("restart");
- if(done){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты.</div>';n.disabled=true;n.textContent="Колода завершена";active.style.display="none";complete.style.display="none";return}
- n.disabled=false;n.textContent="Следующее задание →";active.style.display="block";complete.style.display="block";
- const item=currentCard();c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
+ const c=document.getElementById("card"),n=document.getElementById("next"),active=document.getElementById("addActiveBtn"),complete=document.getElementById("restart"),hideVip=document.getElementById("hideVipBtn");
+ if(done){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты.</div>';n.disabled=true;n.textContent="Колода завершена";active.style.display="none";complete.style.display="none";hideVip.style.display="none";return}
+ n.disabled=!!pending[k];n.textContent=pending[k]?"Выбрано — открой категорию заново":"Следующее задание →";active.style.display=pending[k]?"none":"block";complete.style.display=pending[k]?"none":"block";hideVip.style.display=k==="vip"?"block":"none";hideVip.textContent=vipHidden?"Показать карту":"Скрыть карту";
+ const item=currentCard();if(vipHidden){c.innerHTML='<div class="done"><b>Карта скрыта</b>Нажми «Показать карту», чтобы снова открыть её.</div>';return}c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
  c.querySelector(".tag").textContent=N[k]+" · КАРТОЧКА "+(i+1);
  c.querySelector("h1").textContent=item[0];c.querySelector(".effect").textContent=item[1];
 }
