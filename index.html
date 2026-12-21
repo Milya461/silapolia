@@ -316,6 +316,16 @@ document.getElementById("createRoomBtn").onclick=createSharedRoom;
 document.getElementById("joinRoomBtn").onclick=joinSharedRoom;
 document.getElementById("startRoomBtn").onclick=async()=>{try{await api("/api/"+roomSession.code+"/start","POST",{},true);roomCurrent=null;await refreshRoom(true);alert("Новая игра началась. Колоды перемешаны.")}catch(e){alert(e.message)}};
 document.getElementById("leaveRoomBtn").onclick=()=>{if(!confirm("Отключиться от комнаты на этом телефоне?"))return;clearInterval(roomPoll);roomPoll=null;roomSession=null;roomState=null;roomCurrent=null;saveRoom();setRoom(false)};
+function renderRoomCurrent(){
+ const c=document.getElementById("card");
+ if(!roomCurrent)return;
+ if(vipHidden&&k==="vip"){c.innerHTML='<div class="done"><b>Карта скрыта</b>Нажми «Показать карту», чтобы снова открыть её.</div>';return}
+ c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
+ c.querySelector(".tag").textContent=N[k]+" · КАРТА";
+ c.querySelector("h1").textContent=roomCurrent.title;
+ c.querySelector(".effect").textContent=roomCurrent.effect;
+}
+document.getElementById("hideVipBtn").onclick=()=>{vipHidden=!vipHidden;document.getElementById("hideVipBtn").textContent=vipHidden?"Показать карту":"Скрыть карту";renderRoomCurrent()};
 document.getElementById("next").onclick=drawSharedCard;
 document.getElementById("addActiveBtn").onclick=async()=>{if(!roomCurrent)return;try{await api("/api/"+roomSession.code+"/cards/"+roomCurrent.id+"/status","POST",{active:true});await refreshRoom(false)}catch(e){alert(e.message)}};
 document.getElementById("restart").onclick=async()=>{if(!roomCurrent)return;try{await api("/api/"+roomSession.code+"/cards/"+roomCurrent.id+"/status","POST",{active:false});roomCurrent=null;await refreshRoom(false);document.getElementById("card").innerHTML='<div class="done"><b>Карта выполнена</b>Можешь вытянуть следующую.</div>';document.getElementById("addActiveBtn").style.display="none";document.getElementById("restart").style.display="none"}catch(e){alert(e.message)}};
