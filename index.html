@@ -1,49 +1,57 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171a1b"><title>СИЛАПОЛИЯ — карточки</title><style>
-*{box-sizing:border-box} :root{color-scheme:light} body{margin:0;background:#fff;color:#111;font:16px/1.45 Arial,Helvetica,sans-serif;min-height:100vh}
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;background:#fff9df;color:#080808;font:16px/1.4 Arial,Helvetica,sans-serif;min-height:100vh;overflow-x:hidden}
 button,input,select{font:inherit}button{cursor:pointer}
-.wrap{max-width:760px;margin:auto;padding:22px 16px 42px}
-.head{text-align:center;margin:10px 0 25px;position:relative}
-.ey{color:#111;letter-spacing:.24em;font-size:10px;font-weight:900}
-.logo{font:900 clamp(40px,11vw,68px)/1 Arial,sans-serif;letter-spacing:-.06em;margin:12px 0;color:#111}
-.muted{color:#626262;font-size:13px;line-height:1.5}
-.head:before,.head:after{content:"";position:absolute;z-index:-1}
-.head:before{width:48px;height:48px;background:#f6d84a;border-radius:50%;left:5%;top:0}
-.head:after{width:34px;height:34px;background:#ff766d;right:7%;top:26px;transform:rotate(25deg)}
-.homeIntro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:20px 0 13px}
-.homeIntro h2{font-size:20px;margin:0;font-weight:900;letter-spacing:-.03em}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cat{position:relative;overflow:hidden;border:0;border-radius:5px;padding:18px 16px;text-align:left;min-height:142px;color:#111;box-shadow:none;transition:transform .15s}
-.cat:active{transform:scale(.98)}.cat:nth-child(1){background:#f6d84a}.cat:nth-child(2){background:#ff766d}.cat:nth-child(3){background:#80d9c0}.cat:nth-child(4){background:#aaa1f5}
-.cat .num{font-size:12px;font-weight:900;letter-spacing:.12em}.cat .shape{position:absolute;right:12px;top:10px;font-size:34px;font-weight:900;line-height:1}.cat b{display:block;font-size:14px;letter-spacing:.045em;margin-top:27px;max-width:190px}.cat small{display:block;color:#222;opacity:.72;margin-top:6px;font-size:11px}
-.hide{display:none!important}.back{background:transparent;color:#111;border:0;padding:12px 0;font-weight:700}
-.meta{display:flex;justify-content:space-between;align-items:center;color:#444;font-size:12px;margin:12px 0}
-.bar{height:6px;background:#eee;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#111}
-.card{position:relative;overflow:hidden;margin-top:18px;border:2px solid #111;border-radius:8px;padding:25px 22px;min-height:320px;background:#fff;box-shadow:7px 7px 0 #f6d84a}
-.card:after{content:"";position:absolute;right:-28px;top:-30px;width:90px;height:90px;border:14px solid #80d9c0;border-radius:50%;opacity:.8;pointer-events:none}
-.tag{color:#111;font-weight:900;font-size:11px;letter-spacing:.16em;position:relative;z-index:1}
-.card h1{font:900 clamp(28px,7vw,40px)/1.08 Arial,sans-serif;letter-spacing:-.045em;margin:26px 0 20px;max-width:90%;position:relative;z-index:1}
-.card p{line-height:1.65;color:#555}.effect{border-left:5px solid #ff766d;background:#f7f7f7;padding:15px;margin-top:22px;line-height:1.65;color:#111}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
-.next,.restart,.utility{border-radius:5px;padding:14px 12px;border:2px solid #111;font-weight:800}
-.next{background:#111;color:#fff}.restart,.utility{background:#fff;color:#111}
+.wrap{max-width:760px;margin:auto;padding:0 0 34px;position:relative}
+.head{height:178px;margin:0 0 28px;padding:26px 18px 18px;text-align:center;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:5px solid #080808;isolation:isolate;overflow:hidden}
+.head:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;background:#f47ba5;border:13px solid #080808;left:-88px;top:-112px}
+.head:after{content:"";position:absolute;z-index:-1;width:0;height:0;border-left:78px solid transparent;border-right:78px solid transparent;border-bottom:145px solid #f59a00;right:-40px;top:24px;transform:rotate(8deg)}
+.ey{font-size:11px;font-weight:900;letter-spacing:.2em}
+.logo{font:900 clamp(36px,10vw,58px)/1 Arial,sans-serif;letter-spacing:-.06em;margin:8px 0;color:#080808}
+.muted{color:#4b493f;font-size:13px;line-height:1.5}
+.homeIntro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 20px 15px}
+.homeIntro h2{font-size:clamp(20px,5vw,25px);margin:0;font-weight:900;letter-spacing:-.035em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px}
+.cat{position:relative;overflow:hidden;border:3px solid #080808;border-radius:0;padding:17px 14px;text-align:left;min-height:148px;color:#080808;box-shadow:6px 6px 0 #080808;transition:transform .12s,box-shadow .12s}
+.cat:active{transform:translate(4px,4px);box-shadow:2px 2px 0 #080808}
+.cat:nth-child(1){background:#f47ba5}.cat:nth-child(2){background:#f59a00}.cat:nth-child(3){background:#08b6cc}.cat:nth-child(4){background:#fff}
+.cat .num{font-size:11px;font-weight:900;letter-spacing:.12em}.cat .shape{position:absolute;right:9px;top:6px;font-size:32px;font-weight:900;line-height:1}.cat b{display:block;font-size:clamp(13px,3.3vw,16px);letter-spacing:.025em;margin-top:27px;max-width:190px}.cat small{display:block;color:#111;margin-top:6px;font-size:11px}
+.hide{display:none!important}.back{background:transparent;color:#080808;border:0;padding:12px 0;font-weight:900;text-transform:uppercase}
+.meta{display:flex;justify-content:space-between;align-items:center;color:#080808;font-size:12px;font-weight:900;margin:12px 0}
+.bar{height:5px;background:#dedac7;overflow:hidden}.bar i{display:block;height:100%;background:#08b6cc}
+#play{padding:0 20px}
+#play>.back{margin:0 0 8px}
+.card{position:relative;overflow:hidden;margin-top:22px;border:3px solid #080808;border-radius:0;padding:22px 18px 24px;min-height:270px;background:#fff;box-shadow:7px 7px 0 #080808}
+.card:before{content:"";position:absolute;left:-50px;top:-70px;width:180px;height:180px;background:#f47ba5;border-radius:50%;z-index:0}
+.card:after{content:"";position:absolute;right:-30px;top:42px;width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-bottom:125px solid #f59a00;transform:rotate(18deg);pointer-events:none}
+.tag{display:inline-block;background:#080808;color:#fff;font-weight:900;font-size:clamp(18px,4vw,23px);padding:11px 15px;position:relative;z-index:1;letter-spacing:.01em}
+.card h1{font:900 clamp(25px,6.6vw,36px)/1.12 Arial,sans-serif;letter-spacing:-.035em;margin:24px 0 18px;position:relative;z-index:1;text-transform:uppercase}
+.card p{line-height:1.5;color:#111;font-weight:700;position:relative;z-index:1}
+.effect{position:relative;z-index:1;border:3px solid #080808;background:#fff;padding:22px 16px;margin-top:26px;line-height:1.55;color:#080808;font-weight:700;text-align:center;box-shadow:6px 6px 0 #080808}
+.actions{display:grid;grid-template-columns:1fr;gap:13px;margin:28px 0 18px}
+.next,.restart,.utility{border-radius:0;padding:15px 12px;border:3px solid #080808;font-weight:900;text-transform:uppercase;box-shadow:5px 5px 0 #080808}
+.next{background:#08b6cc;color:#080808}.restart,.utility{background:#fff;color:#080808}
+.next:active,.restart:active,.utility:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #080808}
 .utility{width:100%;margin-top:10px}
-.done{text-align:center;padding:35px 10px;color:#555}.done b{display:block;font-size:28px;color:#111;margin-bottom:10px}
-.manage{margin:18px 0 0;border:1.5px solid #111;border-radius:6px;background:#fff}
-.manage summary{padding:14px;font-weight:900;cursor:pointer;list-style:none}.manage summary::-webkit-details-marker{display:none}.manage summary:after{content:"＋";float:right}
+.done{text-align:center;padding:35px 10px;color:#111}.done b{display:block;font-size:26px;color:#080808;margin-bottom:10px}
+.manage{margin:20px 20px 0;border:3px solid #080808;background:#fff;box-shadow:5px 5px 0 #080808}
+.manage summary{padding:14px;font-weight:900;cursor:pointer;list-style:none;text-transform:uppercase}.manage summary::-webkit-details-marker{display:none}.manage summary:after{content:"＋";float:right}
 .manage[open] summary:after{content:"−"}.manageBody{padding:0 14px 15px}
-.manage input,.manage select,.modal input,.modal select{min-width:0;width:100%;padding:12px;border-radius:4px;border:1.5px solid #bbb;background:#fff;color:#111}
-.inline{display:flex;gap:8px}.inline>*{min-width:0}.playersLine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eee}
+.manage input,.manage select,.modal input,.modal select{min-width:0;width:100%;padding:12px;border-radius:0;border:2px solid #080808;background:#fff;color:#080808}
+.inline{display:flex;gap:8px}.inline>*{min-width:0}.playersLine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:2px solid #e8e3d2}
 .roundBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.roundBtns button{flex:1}
-.topTools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-.modal{position:fixed;inset:0;background:#111b;z-index:10;padding:18px;display:none;align-items:center;justify-content:center}
-.modalBox{width:100%;max-width:460px;max-height:85vh;overflow:auto;background:#fff;border:2px solid #111;border-radius:8px;padding:20px;box-shadow:8px 8px 0 #f6d84a}
-.modalBox h3{margin:0 0 14px;font-size:21px;font-weight:900}
-.modalBox label{display:block;font-size:12px;font-weight:800;margin:12px 0 5px}
+.topTools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 20px 0}
+.modal{position:fixed;inset:0;background:#080808b8;z-index:10;padding:18px;display:none;align-items:center;justify-content:center}
+.modalBox{width:100%;max-width:460px;max-height:85vh;overflow:auto;background:#fff9df;border:3px solid #080808;border-radius:0;padding:20px;box-shadow:7px 7px 0 #08b6cc}
+.modalBox h3{margin:0 0 14px;font-size:21px;font-weight:900;text-transform:uppercase}
+.modalBox label{display:block;font-size:12px;font-weight:900;margin:12px 0 5px;text-transform:uppercase}
 .modalActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.activeEntry{padding:13px 0;border-bottom:1px solid #e8e8e8}.activeEntry:last-child{border-bottom:0}
-.activeEntry strong{display:block;font-size:16px}.activeMeta{font-size:12px;font-weight:800;margin:5px 0;color:#555}.activeEntry p{font-size:13px;line-height:1.5;margin:6px 0 10px;color:#333}
-.footer{text-align:center;margin-top:28px;color:#777;font-size:10px;letter-spacing:.12em;font-weight:800}
-@media(max-width:430px){.wrap{padding:16px 14px 32px}.grid{gap:9px}.cat{padding:14px;min-height:126px}.cat b{font-size:12px;margin-top:25px}.cat small{font-size:10px}.actions{grid-template-columns:1fr 1fr}.actions button{padding:12px 8px;font-size:13px}.homeIntro h2{font-size:18px}}
+.activeEntry{padding:13px 0;border-bottom:2px solid #e8e3d2}.activeEntry:last-child{border-bottom:0}
+.activeEntry strong{display:block;font-size:16px}.activeMeta{font-size:12px;font-weight:900;margin:5px 0;color:#555}.activeEntry p{font-size:13px;line-height:1.5;margin:6px 0 10px;color:#333}
+.footer{text-align:center;margin:30px 20px 0;padding-top:14px;border-top:4px solid #080808;color:#080808;font-size:10px;letter-spacing:.12em;font-weight:900}
+@media(max-width:430px){.head{height:150px;margin-bottom:24px}.grid{gap:11px;padding:0 16px}.cat{padding:13px;min-height:132px}.cat b{font-size:12px;margin-top:24px}.cat small{font-size:10px}.topTools{margin-left:16px;margin-right:16px}.manage{margin-left:16px;margin-right:16px}#play{padding:0 16px}.actions button{font-size:15px}.homeIntro{margin-left:16px;margin-right:16px}.modalActions{grid-template-columns:1fr}}
+
 </style>
 <body><main class="wrap"><header class="head"><div class="ey">ИГРА НА БОЛЬШИЕ ДЕНЬГИ</div><div class="logo">СИЛАПОЛИЯ</div><div class="muted">События, сделки и люди, которые меняют ход игры.</div></header>
 <section id="home">
@@ -69,7 +77,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 <p class="muted" style="margin-top:14px">Прогресс каждой колоды сохраняется отдельно. Активные карты и круги не сбрасываются при переходе между категориями.</p>
 <button id="resetall" class="back">Сбросить прогресс колод</button>
 </section>
-<section id="play" class="hide"> class="hide"><button id="back" class="back">← К выбору поля</button><div class="meta"><b id="name"></b><span id="count"></span></div><div class="bar"><i id="progress"></i></div><article class="card" id="card"></article><div class="actions"><button id="next" class="next">Следующее задание →</button><button id="addActiveBtn" class="restart">Оставить активной</button><button id="restart" class="restart">Сначала колоду</button><button id="endGamePlay" class="restart">Завершить игру</button></div><button id="showActivePlay" class="utility">Посмотреть активные карты <span id="activeCountPlay"></span></button></section><p class="footer">СИЛАПОЛИЯ · ИГРАЙ С УМОМ, ДЕЙСТВУЙ СМЕЛО</p><div id="activeModal" class="modal"><div class="modalBox"><h3>Сохранить карту</h3><p id="modalCardTitle" class="muted"></p><label>Кому принадлежит карта</label><select id="ownerSelect"></select><label>Когда карта завершится</label><select id="durationSelect"><option value="personal">Через личные круги игрока</option><option value="general">Через общие круги игры</option><option value="condition">До выполнения условия</option><option value="game">До конца игры</option></select><div id="roundCountWrap"><label>Количество кругов</label><input id="roundCount" type="number" min="1" max="99" value="3"></div><div class="modalActions"><button id="saveActive" class="next">Оставить активной</button><button id="doneImmediately" class="restart">Выполнена сразу</button></div><button id="cancelActive" class="back">Отмена</button></div></div>
+<section id="play" class="hide"><button id="back" class="back">← К выбору поля</button><div class="meta"><b id="name"></b><span id="count"></span></div><div class="bar"><i id="progress"></i></div><article class="card" id="card"></article><div class="actions"><button id="next" class="next">Следующее задание →</button><button id="addActiveBtn" class="restart">Оставить активной</button><button id="restart" class="restart">Сначала колоду</button><button id="endGamePlay" class="restart">Завершить игру</button></div><button id="showActivePlay" class="utility">Посмотреть активные карты <span id="activeCountPlay"></span></button></section><p class="footer">СИЛАПОЛИЯ · ИГРАЙ С УМОМ, ДЕЙСТВУЙ СМЕЛО</p><div id="activeModal" class="modal"><div class="modalBox"><h3>Сохранить карту</h3><p id="modalCardTitle" class="muted"></p><label>Кому принадлежит карта</label><select id="ownerSelect"></select><label>Когда карта завершится</label><select id="durationSelect"><option value="personal">Через личные круги игрока</option><option value="general">Через общие круги игры</option><option value="condition">До выполнения условия</option><option value="game">До конца игры</option></select><div id="roundCountWrap"><label>Количество кругов</label><input id="roundCount" type="number" min="1" max="99" value="3"></div><div class="modalActions"><button id="saveActive" class="next">Оставить активной</button><button id="doneImmediately" class="restart">Выполнена сразу</button></div><button id="cancelActive" class="back">Отмена</button></div></div>
 <div id="activeListModal" class="modal"><div class="modalBox"><h3>Активные карты <span id="activeCountModal" class="muted"></span></h3><div id="activeList" class="muted">Пока нет активных карт.</div><button id="closeActiveList" class="next" style="width:100%;margin-top:12px">Вернуться к игре</button></div></div>
 </main>
 <script>const D={
@@ -160,7 +168,7 @@ vip:[
 ["Глава венчурного фонда","Выбери игрока и предложи ему совместное вложение: каждый вкладывает по 100 ₽. Брось кубик: 1–3 — оба теряют вложение; 4–6 — каждый получает из банка по 300 ₽."],
 ["Знаменитый ресторатор","Выбери игрока. Если у него больше наличных, чем у тебя, он угощает тебя и передаёт 200 ₽. Иначе банк выдаёт тебе 200 ₽."],
 ["Почётный предприниматель","Получи 300 ₽. Если у тебя меньше всех объектов, дополнительно выбери: перебросить кубик или получить ещё 200 ₽."]
-]},N={priv:"ПРИВИЛЕГИИ",sanc:"САНКЦИИ",epoch:"ЭПОХА",vip:"ОЧЕНЬ ВАЖНАЯ ПЕРСОНА"};let pos={};try{pos=JSON.parse(localStorage.silaPos||"{}")}catch(e){}let k="priv";function save(){localStorage.silaPos=JSON.stringify(pos)}function draw(){let i=pos[k]||0;document.getElementById("name").textContent=N[k];document.getElementById("count").textContent=i>=20?"ГОТОВО":(i+1)+" / 20";document.getElementById("progress").style.width=i/20*100+"%";let c=document.getElementById("card"),n=document.getElementById("next");if(i>=20){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты. Можно начать сначала.</div>';n.disabled=true;n.textContent="Колода завершена";return}n.disabled=false;n.textContent=i===19?"Завершить колоду":"Следующее задание →";let [title,effect]=D[k][i];c.innerHTML='<div class="tag"></div><h1></h1><p>Событие уже произошло. Примени его последствия по правилам игры.</p><div class="effect"></div>';c.querySelector(".tag").textContent=N[k]+" · КАРТОЧКА "+(i+1);c.querySelector("h1").textContent=title;c.querySelector(".effect").textContent=effect}function open(x){k=x;home.classList.add("hide");play.classList.remove("hide");draw();scrollTo(0,0)}document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>open(b.dataset.k));back.onclick=()=>{play.classList.add("hide");home.classList.remove("hide")};next.onclick=()=>{pos[k]=(pos[k]||0)+1;save();draw()};restart.onclick=()=>{if(confirm("Начать эту колоду сначала?")){pos[k]=0;save();draw()}};resetall.onclick=()=>{if(confirm("Сбросить прогресс всех колод?")){pos={};save();alert("Готово")}};
+]},N={priv:"ПРИВИЛЕГИИ",sanc:"САНКЦИИ",epoch:"ЭПОХА",vip:"ОЧЕНЬ ВАЖНАЯ ПЕРСОНА"};let pos={};try{pos=JSON.parse(localStorage.silaPos||"{}")}catch(e){}let k="priv";function save(){localStorage.silaPos=JSON.stringify(pos)}function draw(){let i=pos[k]||0;document.getElementById("name").textContent=N[k];document.getElementById("count").textContent=i>=20?"ГОТОВО":(i+1)+" / 20";document.getElementById("progress").style.width=i/20*100+"%";let c=document.getElementById("card"),n=document.getElementById("next");if(i>=20){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты. Можно начать сначала.</div>';n.disabled=true;n.textContent="Колода завершена";return}n.disabled=false;n.textContent=i===19?"Завершить колоду":"Следующее задание →";let [title,effect]=D[k][i];c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';c.querySelector(".tag").textContent="ЗАДАНИЕ "+(i+1);c.querySelector("h1").textContent=title;c.querySelector(".effect").textContent=effect}function open(x){k=x;home.classList.add("hide");play.classList.remove("hide");draw();scrollTo(0,0)}document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>open(b.dataset.k));back.onclick=()=>{play.classList.add("hide");home.classList.remove("hide")};next.onclick=()=>{pos[k]=(pos[k]||0)+1;save();draw()};restart.onclick=()=>{if(confirm("Начать эту колоду сначала?")){pos[k]=0;save();draw()}};resetall.onclick=()=>{if(confirm("Сбросить прогресс всех колод?")){pos={};save();alert("Готово")}};
 const GAME_KEY="silaGameData";
 let gameData;try{gameData=JSON.parse(localStorage.getItem(GAME_KEY)||"null")}catch(e){gameData=null}
 if(!gameData)gameData={players:[],generalRound:1,playerRounds:{},active:[],order:{},started:false,finished:false};
