@@ -54,7 +54,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 </style>
 <body><main class="wrap"><header class="head"><div class="ey">ИГРА НА БОЛЬШИЕ ДЕНЬГИ</div><div class="logo">СИЛАПОЛИЯ</div><div class="muted">События, сделки и люди, которые меняют ход игры.</div></header>
-<section id="home">
+<section id="home"><section id="roomPanel" style="margin:0 20px 18px;padding:14px;border:3px solid #080808;background:#fff;box-shadow:5px 5px 0 #080808"><b style="display:block;margin-bottom:8px">ОБЩАЯ ИГРА С ТЕЛЕФОНОВ</b><div id="roomDisconnected"><input id="roomName" placeholder="Твоё имя" style="width:100%;padding:12px;border:2px solid #080808;margin-bottom:8px"><button id="createRoomBtn" class="next" style="width:100%;margin-bottom:8px">Создать комнату</button><div class="inline"><input id="roomCodeInput" placeholder="Код комнаты" style="text-transform:uppercase"><button id="joinRoomBtn" class="restart">Войти</button></div></div><div id="roomConnected" class="hide"><div style="font-size:14px;margin-bottom:8px">Комната: <b id="roomCodeLabel"></b><br>Ты: <b id="roomMeLabel"></b></div><div id="roomPlayers" class="muted"></div><button id="startRoomBtn" class="next" style="width:100%;margin-top:10px">Начать игру</button><button id="leaveRoomBtn" class="restart" style="width:100%;margin-top:8px">Отключиться от комнаты</button></div></section><section id="sharedFeed" style="margin:0 20px 18px;padding:14px;border:3px solid #080808;background:#fff;box-shadow:5px 5px 0 #080808"><b>КАРТЫ, КОТОРЫЕ ВЫПАЛИ УЧАСТНИКАМ</b><div id="sharedFeedList" class="muted" style="margin-top:8px">Пока никто не вытянул общих карт.</div></section>
 <div class="homeIntro"><h2>Выберите выпавшую клетку</h2><span class="muted">4 колоды</span></div>
 <div class="grid">
 <button class="cat" data-k="priv"><span class="num">01 / КОЛОДА</span><span class="shape">●</span><b>ПРИВИЛЕГИИ</b><small>Преимущества и возможности</small></button>
@@ -242,4 +242,90 @@ function draw(){
  c.querySelector("h1").textContent=item[0];c.querySelector(".effect").textContent=item[1];
 }
 renderGame();
+
+// МУЛЬТИПЛЕЕР: общая комната. VIP остаются видны только владельцу.
+const API_BASE="https://silapolia-ap.wbrm7bt4hn.workers.dev",ROOM_STORE="silaRoomSession";
+let roomSession=null,roomState=null,roomCurrent=null,roomPoll=null;
+try{roomSession=JSON.parse(localStorage.getItem(ROOM_STORE)||"null")}catch(e){}
+function saveRoom(){roomSession?localStorage.setItem(ROOM_STORE,JSON.stringify(roomSession)):localStorage.removeItem(ROOM_STORE)}
+async function api(path,method="GET",data=null,host=false){
+ const headers={"Content-Type":"application/json"};
+ if(roomSession?.playerToken)headers.Authorization="Bearer "+roomSession.playerToken;
+ if(host&&roomSession?.hostToken)headers["X-Host-Token"]=roomSession.hostToken;
+ const r=await fetch(API_BASE+path,{method,headers,body:data?JSON.stringify(data):undefined});
+ const j=await r.json().catch(()=>({error:"Некорректный ответ сервера"}));
+ if(!r.ok)throw Error(j.error||"Ошибка сервера");return j;
+}
+function setRoom(on){document.getElementById("roomDisconnected").classList.toggle("hide",on);document.getElementById("roomConnected").classList.toggle("hide",!on)}
+function renderSharedCards(){
+ const cards=roomState?.sharedCards||[],list=document.getElementById("sharedFeedList");
+ if(!cards.length){list.textContent="Пока никто не вытянул общих карт.";return}
+ list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.completed?"Выполнена":c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p></div>').join("");
+ const active=cards.filter(c=>c.active&&!c.completed).length;
+ ["activeCountHome","activeCountPlay","activeCountModal"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=active?"· "+active:""});
+ document.getElementById("activeList").innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.completed?"Выполнена":c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p></div>').join("");
+}
+async function refreshRoom(showError=false){
+ if(!roomSession)return;
+ try{
+  roomState=await api("/api/"+roomSession.code+"/state");
+  document.getElementById("roomCodeLabel").textContent=roomSession.code;
+  document.getElementById("roomMeLabel").textContent=roomSession.name;
+  document.getElementById("roomPlayers").innerHTML="<b>Участники:</b><br>"+roomState.players.map(p=>safeText(p.name)+(p.id===roomSession.playerId?" (ты)":"")).join("<br>");
+  document.getElementById("startRoomBtn").style.display=roomSession.hostToken?"block":"none";
+  setRoom(true);renderSharedCards();
+  if(roomCurrent){const c=roomState.myCards.find(x=>x.id===roomCurrent.id);if(c)roomCurrent=c;}
+  if(roomState.room.status==="finished"){clearInterval(roomPoll);roomPoll=null;}
+ }catch(e){if(showError)alert(e.message);else if(!roomState)setRoom(false)}
+}
+function startPolling(){if(roomPoll)clearInterval(roomPoll);refreshRoom(true);roomPoll=setInterval(()=>refreshRoom(false),1800)}
+async function createSharedRoom(){
+ const name=document.getElementById("roomName").value.trim();if(!name){alert("Введи своë имя.");return}
+ try{
+  const room=await api("/api/rooms","POST");
+  const joined=await fetch(API_BASE+"/api/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:room.code,name})}).then(r=>r.json());
+  if(!joined.playerToken)throw Error(joined.error||"Не удалось войти в комнату");
+  roomSession={code:room.code,name,playerId:joined.playerId,playerToken:joined.playerToken,hostToken:room.hostToken};saveRoom();
+  await api("/api/"+room.code+"/start","POST",{},true);startPolling();alert("Комната создана. Код для остальных: "+room.code);
+ }catch(e){alert(e.message)}
+}
+async function joinSharedRoom(){
+ const name=document.getElementById("roomName").value.trim(),code=document.getElementById("roomCodeInput").value.trim().toUpperCase();
+ if(!name||!code){alert("Введи имя и код комнаты.");return}
+ try{const r=await api("/api/join","POST",{code,name});roomSession={code,name,playerId:r.playerId,playerToken:r.playerToken};saveRoom();startPolling()}catch(e){alert(e.message)}
+}
+function openShared(category){
+ k=category;roomCurrent=null;vipHidden=false;home.classList.add("hide");play.classList.remove("hide");
+ document.getElementById("name").textContent=N[k];document.getElementById("count").textContent="ОБЩАЯ КОЛОДА";
+ document.getElementById("card").innerHTML='<div class="done"><b>Готово к вытягиванию</b>Нажми «Получить карту».</div>';
+ document.getElementById("next").disabled=false;document.getElementById("next").textContent="Получить карту →";
+ document.getElementById("addActiveBtn").style.display="none";document.getElementById("restart").style.display="none";document.getElementById("hideVipBtn").style.display="none";scrollTo(0,0);
+}
+async function drawSharedCard(){
+ try{
+  roomCurrent=await api("/api/"+roomSession.code+"/draw","POST",{category:k});
+  document.getElementById("name").textContent=N[k];document.getElementById("count").textContent="ТВОЯ КАРТА";
+  const c=document.getElementById("card");c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
+  c.querySelector(".tag").textContent=N[k]+" · КАРТА";c.querySelector("h1").textContent=roomCurrent.title;c.querySelector(".effect").textContent=roomCurrent.effect;
+  document.getElementById("next").textContent="Получить следующую карту →";document.getElementById("addActiveBtn").style.display="block";document.getElementById("restart").style.display="block";
+  document.getElementById("hideVipBtn").style.display=k==="vip"?"block":"none";await refreshRoom(false);
+ }catch(e){alert(e.message)}
+}
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(!roomSession){alert("Сначала создай комнату или войди по коду.");return}if(roomState?.room.status!=="active"){alert("Игра ещё не началась.");return}openShared(b.dataset.k)});
+document.getElementById("createRoomBtn").onclick=createSharedRoom;
+document.getElementById("joinRoomBtn").onclick=joinSharedRoom;
+document.getElementById("startRoomBtn").onclick=async()=>{try{await api("/api/"+roomSession.code+"/start","POST",{},true);roomCurrent=null;await refreshRoom(true);alert("Новая игра началась. Колоды перемешаны.")}catch(e){alert(e.message)}};
+document.getElementById("leaveRoomBtn").onclick=()=>{if(!confirm("Отключиться от комнаты на этом телефоне?"))return;clearInterval(roomPoll);roomPoll=null;roomSession=null;roomState=null;roomCurrent=null;saveRoom();setRoom(false)};
+document.getElementById("next").onclick=drawSharedCard;
+document.getElementById("addActiveBtn").onclick=async()=>{if(!roomCurrent)return;try{await api("/api/"+roomSession.code+"/cards/"+roomCurrent.id+"/status","POST",{active:true});await refreshRoom(false)}catch(e){alert(e.message)}};
+document.getElementById("restart").onclick=async()=>{if(!roomCurrent)return;try{await api("/api/"+roomSession.code+"/cards/"+roomCurrent.id+"/status","POST",{active:false});roomCurrent=null;await refreshRoom(false);document.getElementById("card").innerHTML='<div class="done"><b>Карта выполнена</b>Можешь вытянуть следующую.</div>';document.getElementById("addActiveBtn").style.display="none";document.getElementById("restart").style.display="none"}catch(e){alert(e.message)}};
+document.getElementById("showActiveHome").onclick=()=>{refreshRoom(false);document.getElementById("activeListModal").style.display="flex"};
+document.getElementById("showActivePlay").onclick=()=>{refreshRoom(false);document.getElementById("activeListModal").style.display="flex"};
+document.getElementById("closeActiveList").onclick=()=>document.getElementById("activeListModal").style.display="none";
+document.getElementById("back").onclick=()=>{play.classList.add("hide");home.classList.remove("hide");refreshRoom(false)};
+document.getElementById("newGameBtn").onclick=()=>alert("Организатор использует кнопку «Начать игру» в блоке общей комнаты.");
+document.getElementById("endGameHome").onclick=async()=>{if(!roomSession?.hostToken){alert("Завершить игру может только организатор.");return}if(!confirm("Завершить игру?"))return;try{await api("/api/"+roomSession.code+"/end","POST",{},true);await refreshRoom(true);alert("Игра завершена.")}catch(e){alert(e.message)}};
+document.getElementById("endGamePlay").onclick=document.getElementById("endGameHome").onclick;
+document.getElementById("resetall").onclick=()=>alert("Прогресс общей игры хранится на сервере. Для новой игры организатор нажимает «Начать игру».");
+if(roomSession)startPolling();
 </script></body></html>
