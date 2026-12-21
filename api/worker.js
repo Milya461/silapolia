@@ -291,10 +291,29 @@ async function getState(request, env, code) {
       createdAt: row.created_at
     };
   });
+  // Обычные карты видны всем участникам; VIP-карты остаются только у владельца.
+  const sharedRows = await env.DB.prepare(
+    "SELECT d.id, d.category, d.card_id, d.player_id, p.name AS player_name, d.is_active, d.is_completed, d.created_at FROM draws d JOIN players p ON p.id = d.player_id WHERE d.room_code = ? AND d.category != 'vip' ORDER BY d.id DESC"
+  ).bind(code).all();
+  const sharedCards = (sharedRows.results || []).map(row => {
+    const card = DECKS[row.category][row.card_id];
+    return {
+      id: row.id,
+      category: row.category,
+      title: card[0],
+      effect: card[1],
+      playerId: row.player_id,
+      playerName: row.player_name,
+      active: !!row.is_active,
+      completed: !!row.is_completed,
+      createdAt: row.created_at
+    };
+  });
   return json({
     room: { code: room.code, status: room.status, gameNumber: room.game_number },
     players: players.results || [],
-    myCards
+    myCards,
+    sharedCards
   });
 }
 async function updateCard(request, env, code, id) {
