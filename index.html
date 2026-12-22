@@ -277,11 +277,11 @@ async function api(path,method="GET",data=null,host=false){
 function setRoom(on){document.getElementById("roomDisconnected").classList.toggle("hide",on);document.getElementById("roomConnected").classList.toggle("hide",!on)}
 function renderSharedCards(){
  const allCards=roomState?.sharedCards||[],cards=allCards.filter(c=>!c.completed),list=document.getElementById("sharedFeedList");
- if(!cards.length){list.textContent="Пока никто не вытянул общих карт.";return}
- list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.completed?"Выполнена":c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p></div>').join("");
- const active=cards.filter(c=>c.active&&!c.completed).length;
+ if(!cards.length){list.textContent=allCards.length?"Все выпавшие карты уже использованы.":"Пока никто не вытянул общих карт."}
+ else{list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p></div>').join("")}
+ const activeCards=cards.filter(c=>c.active),active=activeCards.length;
  ["activeCountHome","activeCountPlay","activeCountModal"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=active?"· "+active:""});
- document.getElementById("activeList").innerHTML=allCards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.completed?"Выполнена":c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p></div>').join("");
+ document.getElementById("activeList").innerHTML=activeCards.length?activeCards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · Активна</div><p>'+safeText(c.effect)+'</p></div>').join(""):"Пока нет активных карт.";
 }
 async function refreshRoom(showError=false){
  if(!roomSession)return;
