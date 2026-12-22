@@ -1,0 +1,45 @@
+name: Deploy Silapolia API
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/worker.js"
+      - ".github/workflows/deploy-silapolia-ap.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configure Wrangler
+        env:
+          D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+        run: |
+          test -n "$D1_DATABASE_ID" || { echo "Missing GitHub secret CLOUDFLARE_D1_DATABASE_ID"; exit 1; }
+          cat > wrangler.toml <<EOF
+          name = "silapolia-ap"
+          main = "api/worker.js"
+          compatibility_date = "2026-12-22"
+
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "silapolia-db"
+          database_id = "$D1_DATABASE_ID"
+          EOF
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
