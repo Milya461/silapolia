@@ -90,7 +90,7 @@ priv:[
 ["Золотой пропуск","Выбери игрока: следующий денежный платёж за тебя он оплачивает из своих средств."],
 ["Тайный инвестор","Получи 300 ₽ из банка при следующем прохождении стартовой клетки."],
 ["Удачный торг","Один раз купи свободный объект на 100 ₽ дешевле."],
-["Удачный торг","Брось кубик: банк выплачивает тебе сумму, равную результату × 10 ₽."],
+["Удачный торг","Брось два кубика: банк выплачивает тебе сумму, равную результату × 10 ₽."],
 ["Страховой полис","Отмени первый денежный штраф от санкции. После применения сбрось карту."],
 ["Второй шанс","Перебрось один свой бросок кубика. Второй результат обязателен."],
 ["Покровитель города","Получи 100 ₽ за каждого участника игры, максимум 400 ₽."],
@@ -128,9 +128,9 @@ sanc:[
 ["Вынужденная пауза","Пропусти следующую возможность купить предприятие. Остальные действия выполняй как обычно."],
 ["Чужое решение","До следующего своего хода игрок справа принимает за тебя решение о покупке свободного предприятия, если ты остановился на его клетке. Если он решит, что ты покупаешь предприятие, ты обязан приобрести его по полной стоимости, даже если у тебя недостаточно наличных."],
 ["Принудительный торг","Игрок справа может один раз потребовать от тебя продать ему одно предприятие по полной стоимости."],
-["Рыночный обвал","Каждый игрок с тремя и более объектами платит банку 300 ₽. Игроки с одним или двумя объектами получают по 200 ₽ из банка. Игрок без объектов получает 300 ₽ из банка."],
+["",""],
 ["Чужая выгода","Выбери одного игрока. При следующем прохождении тобой клетки старта банк перечисляет ему не только его обычную выплату, но и всю сумму, которую должен был получить ты. Сам ты выплату не получаешь."],
-["Принудительный выкуп","Выбери своё предприятие. Следующий игрок, который остановится на его клетке, может выкупить его у тебя за половину полной стоимости. Ты не можешь отказаться."],
+["Принудительный выкуп","Выбери своё предприятие. В течение следующих трёх кругов первый игрок, который остановится на его клетке, может выкупить его у тебя за половину полной стоимости. Ты не можешь отказаться. Если за это время никто не остановится на его клетке, эффект прекращается."],
 ["Чёрная полоса","До следующего своего хода каждый денежный доход от других игроков уменьшается на 50 ₽."],
 ["Чужая собственность","Заплати игроку с наибольшим количеством предприятий 100 ₽ за каждое своё предприятие, но не более 400 ₽."],
 ["Неудачная инвестиция","Выбери одно своё предприятие. До следующего своего хода оно не приносит тебе дохода."],
@@ -153,7 +153,7 @@ epoch:[
 ["МИРОВОЙ ЭКОНОМИЧЕСКИЙ КРИЗИС","Доход от всех предприятий сокращается на 50%.\nВ конце каждого круга каждый игрок платит банку 100 ₽ за каждые два принадлежащих ему объекта.\nИгроки не могут продавать объекты друг другу."],
 ["ЭПОХА БОЛЬШИХ СДЕЛОК","Все игроки могут продавать свои предприятия банку за 75% их стоимости.\nПри покупке предприятия у другого игрока продавец получает от банка дополнительную премию 200 ₽.\nЗа каждую сделку между игроками, связанную с покупкой, продажей или обменом предприятий, банк выплачивает обоим участникам по 100 ₽."],
 ["НАЛОГОВАЯ РЕФОРМА","Каждый игрок платит банку налог 10% от имеющихся наличных, но не более 500 ₽.\nВладельцы трёх и более объектов дополнительно платят 100 ₽ за каждый объект сверх двух.\nИгрок, у которого меньше всего объектов, освобождается от дополнительного налога."],
-["БАНКОВСКИЙ БУМ","Каждый игрок получает от банка 300 ₽.\nЗа каждое принадлежащее игроку предприятие банк начисляет ему дополнительно 100 ₽ при получении дохода.\nКаждый игрок, покупающий предприятие у банка или другого игрока, получает от банка компенсацию 200 ₽."],
+["БАНКОВСКИЙ БУМ","Каждый игрок получает от банка 300 ₽.\nЕсли у игрока больше 5 предприятий, банк начисляет ему дополнительно 100 ₽ при получении дохода.\nКаждый игрок, покупающий предприятие у банка или другого игрока, получает от банка компенсацию 200 ₽."],
 ["ЧЁРНЫЙ РЫНОК","Каждый игрок может покупать свободные предприятия, объекты и сети у банка со скидкой 30%.\nПродажа предприятий, объектов и сетей банку запрещена.\nПри получении арендной платы владелец объекта дополнительно получает 100 ₽ от банка, если арендатор заплатил менее 200 ₽."],
 ["ЭПОХА МОНОПОЛИЙ","Игрок с наибольшим количеством предприятий получает 200 ₽ из банка в начале каждого круга.\nЕсли несколько игроков имеют одинаковое наибольшее количество предприятий, выплату получают все.\nВладельцы двух и более предприятий получают дополнительно по 100 ₽ при получении аренды."],
 ["ИНФЛЯЦИОННЫЙ ШОК","Все покупки предприятий, объектов и сетей дорожают на 50%.\nВсе арендные платежи увеличиваются на 25%.\nКаждый игрок получает от банка компенсацию 50 ₽ за каждый принадлежащий ему объект, но не более 300 ₽ за круг."],
@@ -163,7 +163,7 @@ epoch:[
 ["БИРЖЕВОЙ БУМ","Каждый игрок выбирает одно своё предприятие и объявляет его инвестиционным.\nПри каждом получении аренды за это предприятие владелец получает дополнительно 300 ₽ из банка.\nЕсли предприятие продано, инвестиционный статус прекращается."],
 ["ЭПОХА ДЕФИЦИТА","Все покупки предприятий, объектов и сетей у банка запрещены.\nПродажа предприятий другим игрокам разрешена.\nКаждый игрок, у которого есть хотя бы один объект, получает 100 ₽ за каждый объект, но не более 400 ₽ в начале каждого круга."],
 ["КРИЗИС НЕДВИЖИМОСТИ","Стоимость всех объектов и сетей при покупке у банка снижается на 30%.\nДоход от аренды недвижимости сокращается на 50%.\nКаждый раз, когда игрок покупает объект или сеть у банка, он получает 50 ₽ компенсации."],
-["ЭПОХА РОСКОШИ","Каждый игрок с тремя и более объектами платит банку 300 ₽ в конце каждого круга.\nИгроки с одним или двумя объектами получают по 200 ₽ из банка.\nИгрок без объектов получает 300 ₽ из банка."],
+["",""],
 ["ГОСУДАРСТВЕННАЯ ПРОГРАММА","Каждый игрок получает 200 ₽ из банка в начале каждого круга.\nЗа покупку предприятия у банка покупателю дополнительно возвращается 20% его стоимости.\nКаждый владелец предприятия получает дополнительную выплату 100 ₽ от банка при получении аренды."],
 ["ПЕРЕДЕЛ СОБСТВЕННОСТИ","Игрок с наибольшим количеством объектов обязан заплатить банку 300 ₽ в конце каждого круга.\nИгрок с наименьшим количеством объектов получает 300 ₽ из банка.\nПри равенстве каждый участник с соответствующим результатом получает или платит указанную сумму."],
 ["НОВАЯ ЭКОНОМИЧЕСКАЯ РЕАЛЬНОСТЬ","Все игроки получают по 200 ₽ из банка в начале каждого круга.\nАрендные платежи увеличиваются на 100 ₽.\nПокупка объектов и сетей у банка становится дешевле на 20%.\nКаждый игрок получает компенсацию 100 ₽ из банка при уплате денежного штрафа."],
@@ -285,9 +285,15 @@ function renderSharedCards(){
  const allCards=roomState?.sharedCards||[],cards=allCards.filter(c=>!c.completed),list=document.getElementById("sharedFeedList");
  if(!cards.length){list.textContent=allCards.length?"Все выпавшие карты уже использованы.":"Пока никто не вытянул общих карт."}
  else{list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p></div>').join("")}
- const activeCards=cards.filter(c=>c.active),active=activeCards.length;
+ const privateVip=(roomState?.myCards||[]).filter(c=>c.category==="vip"&&c.active&&!c.completed).map(c=>({...c,playerName:roomSession.name,isMine:true}));
+ const activeCards=[...cards.filter(c=>c.active),...privateVip],active=activeCards.length;
  ["activeCountHome","activeCountPlay","activeCountModal"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=active?"· "+active:""});
- document.getElementById("activeList").innerHTML=activeCards.length?activeCards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · Активна</div><p>'+safeText(c.effect)+'</p></div>').join(""):"Пока нет активных карт.";
+ document.getElementById("activeList").innerHTML=activeCards.length?activeCards.map(c=>'<div class="activeEntry"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><strong>'+safeText(c.title)+'</strong>'+((c.isMine||c.playerId===roomSession.playerId)?'<button data-finish-shared="'+c.id+'" class="restart" style="padding:7px 9px;font-size:12px">Задание выполнено</button>':'')+'</div><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · Активна</div><p>'+safeText(c.effect)+'</p></div>').join(""):"Пока нет активных карт.";
+ document.querySelectorAll("[data-finish-shared]").forEach(b=>b.onclick=()=>finishSharedCard(Number(b.dataset.finishShared)));
+}
+async function finishSharedCard(id){
+ try{await api("/api/"+roomSession.code+"/cards/"+id+"/status","POST",{active:false});if(roomCurrent&&roomCurrent.id===id)roomCurrent=null;await refreshRoom(false);if(!roomCurrent&&k==="vip")document.getElementById("card").innerHTML='<div class="done"><b>Карта выполнена</b>Можешь открыть следующую персону.</div>';}
+ catch(e){alert(e.message)}
 }
 async function refreshRoom(showError=false){
  if(!roomSession)return;
@@ -318,24 +324,32 @@ async function joinSharedRoom(){
  if(!name||!code){alert("Введи имя и код комнаты.");return}
  try{const r=await api("/api/join","POST",{code,name});roomSession={code,name,playerId:r.playerId,playerToken:r.playerToken};saveRoom();startPolling()}catch(e){alert(e.message)}
 }
-function openShared(category){
- k=category;roomCurrent=null;vipHidden=false;home.classList.add("hide");play.classList.remove("hide");
+async function openShared(category){
+ k=category;roomCurrent=null;vipHidden=false;await refreshRoom(false);home.classList.add("hide");play.classList.remove("hide");
  document.getElementById("name").textContent=N[k];document.getElementById("count").textContent="ОБЩАЯ КОЛОДА";
  const card=document.getElementById("card");
  if(k==="vip"){
-  card.innerHTML='<div class="done"><b>Выбери формат персоны</b><button id="vipOnlineChoice" class="next" style="width:100%;margin:12px 0">Открыть онлайн-карту</button><button id="vipPaperChoice" class="restart" style="width:100%">Взять распечатанную карту</button><p class="muted" style="margin-top:14px">Онлайн-карту увидишь только ты. Физическую карту могут увидеть остальные игроки, если будут видеть её лицевую сторону.</p></div>';
-  document.getElementById("vipOnlineChoice").onclick=drawSharedCard;
-  document.getElementById("vipPaperChoice").onclick=()=>{
-   card.innerHTML='<div class="done"><b>Возьми распечатанную персону</b>Вытяни одну карту из физической колоды. Приложение не показывает и не записывает её содержание.</div>';
-   document.getElementById("count").textContent="РАСПЕЧАТАННАЯ КОЛОДА";
-  };
+  const savedVip=(roomState?.myCards||[]).find(c=>c.category==="vip"&&!c.completed);
+  if(savedVip){roomCurrent=savedVip;document.getElementById("count").textContent="ТВОЯ КАРТА";renderRoomCurrent();}
+  else{
+   card.innerHTML='<div class="done"><b>Выбери формат персоны</b><button id="vipOnlineChoice" class="next" style="width:100%;margin:12px 0">Открыть онлайн-карту</button><button id="vipPaperChoice" class="restart" style="width:100%">Взять распечатанную карту</button><p class="muted" style="margin-top:14px">Онлайн-карту увидишь только ты. Физическую карту могут увидеть остальные игроки, если будут видеть её лицевую сторону.</p></div>';
+   document.getElementById("vipOnlineChoice").onclick=drawSharedCard;
+   document.getElementById("vipPaperChoice").onclick=()=>{
+    card.innerHTML='<div class="done"><b>Возьми распечатанную персону</b>Вытяни одну карту из физической колоды. Приложение не показывает и не записывает её содержание.</div>';
+    document.getElementById("count").textContent="РАСПЕЧАТАННАЯ КОЛОДА";
+   };
+  }
   document.getElementById("next").style.display="none";
  }else{
   card.innerHTML='<div class="done"><b>Готово к вытягиванию</b>Нажми «Получить карту».</div>';
   document.getElementById("next").style.display="block";
  }
  document.getElementById("next").disabled=false;document.getElementById("next").textContent="Получить карту →";
- document.getElementById("addActiveBtn").style.display="none";document.getElementById("restart").style.display="none";document.getElementById("hideVipBtn").style.display="none";scrollTo(0,0);
+ document.getElementById("addActiveBtn").style.display=roomCurrent&&!roomCurrent.active?"block":"none";
+ document.getElementById("restart").style.display=roomCurrent?"block":"none";
+ document.getElementById("restart").textContent="Задание выполнено";
+ document.getElementById("addActiveBtn").textContent="Оставить активной";
+ document.getElementById("hideVipBtn").style.display=roomCurrent&&k==="vip"?"block":"none";scrollTo(0,0);
 }
 async function drawSharedCard(){
  try{
@@ -360,11 +374,14 @@ function renderRoomCurrent(){
  c.querySelector(".tag").textContent=N[k]+" · КАРТА";
  c.querySelector("h1").textContent=roomCurrent.title;
  c.querySelector(".effect").textContent=roomCurrent.effect;
+ document.getElementById("addActiveBtn").style.display=roomCurrent.active?"none":"block";
+ document.getElementById("restart").style.display="block";
+ document.getElementById("restart").textContent="Задание выполнено";
 }
 document.getElementById("hideVipBtn").onclick=()=>{vipHidden=!vipHidden;document.getElementById("hideVipBtn").textContent=vipHidden?"Показать карту":"Скрыть карту";renderRoomCurrent()};
 document.getElementById("next").onclick=drawSharedCard;
-document.getElementById("addActiveBtn").onclick=async()=>{if(!roomCurrent)return;try{await api("/api/"+roomSession.code+"/cards/"+roomCurrent.id+"/status","POST",{active:true});await refreshRoom(false)}catch(e){alert(e.message)}};
-document.getElementById("restart").onclick=async()=>{if(!roomCurrent)return;try{await api("/api/"+roomSession.code+"/cards/"+roomCurrent.id+"/status","POST",{active:false});roomCurrent=null;await refreshRoom(false);document.getElementById("card").innerHTML='<div class="done"><b>Карта выполнена</b>Можешь вытянуть следующую.</div>';document.getElementById("addActiveBtn").style.display="none";document.getElementById("restart").style.display="none"}catch(e){alert(e.message)}};
+document.getElementById("addActiveBtn").onclick=async()=>{if(!roomCurrent)return;try{await api("/api/"+roomSession.code+"/cards/"+roomCurrent.id+"/status","POST",{active:true});roomCurrent.active=true;await refreshRoom(false);renderRoomCurrent()}catch(e){alert(e.message)}};
+document.getElementById("restart").onclick=async()=>{if(!roomCurrent)return;try{const id=roomCurrent.id;await api("/api/"+roomSession.code+"/cards/"+id+"/status","POST",{active:false});roomCurrent=null;await refreshRoom(false);document.getElementById("card").innerHTML='<div class="done"><b>Карта выполнена</b>Можешь вытянуть следующую.</div>';document.getElementById("addActiveBtn").style.display="none";document.getElementById("restart").style.display="none"}catch(e){alert(e.message)}};
 document.getElementById("showActiveHome").onclick=()=>{refreshRoom(false);document.getElementById("activeListModal").style.display="flex"};
 document.getElementById("showActivePlay").onclick=()=>{refreshRoom(false);document.getElementById("activeListModal").style.display="flex"};
 document.getElementById("closeActiveList").onclick=()=>document.getElementById("activeListModal").style.display="none";
