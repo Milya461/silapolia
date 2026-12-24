@@ -318,7 +318,7 @@ async function api(path,method="GET",data=null,host=false){
  if(!r.ok)throw Error(j.error||"Ошибка сервера");return j;
 }
 function setRoom(on){document.getElementById("roomDisconnected").classList.toggle("hide",on);document.getElementById("roomConnected").classList.toggle("hide",!on)}
-function isInteractiveEpoch(c){return c&&c.category==="epoch"&&["Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"].includes(c.title)}
+function isInteractiveEpoch(c){return c&&c.category==="epoch"&&["ЧЁРНЫЙ РЫНОК","Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"].includes(c.title)}
 function renderSharedCards(){
  const allCards=roomState?.sharedCards||[],cards=allCards.filter(c=>!c.completed),list=document.getElementById("sharedFeedList");
  if(!cards.length){list.textContent=allCards.length?"Все выпавшие карты уже использованы.":"Пока никто не вытянул общих карт."}
@@ -413,6 +413,7 @@ async function loadEpochEvent(card){
  const host=document.getElementById("card");
  const wrap=document.createElement("div");wrap.id="epochEventPanel";wrap.className="done";wrap.innerHTML='<b>Интерактивное событие</b><p>Подключаем участников…</p>';
  host.appendChild(wrap);
+ if(card.title==="ЧЁРНЫЙ РЫНОК"){await refreshEpochEvent(card.id);return;}
  try{
   await api("/api/"+roomSession.code+"/events/"+card.id+"/start","POST",{});
   await refreshEpochEvent(card.id);
@@ -424,6 +425,13 @@ async function refreshEpochEvent(drawId){
   const ev=await api("/api/"+roomSession.code+"/events/"+drawId+"/state");
   const names=Object.fromEntries(ev.players.map(p=>[p.id,p.name]));
   if(ev.status==="revealed"){renderEpochEventResult(panel,ev,names);return}
+  if(ev.type==="Закрытый аукцион"){
+   if(ev.mySubmission){panel.innerHTML='<b>Ставка принята · раунд '+ev.round+'</b><p>Ждём остальных участников раунда: '+ev.submitted+' из '+ev.total+'. Твоя ставка скрыта.</p>';return;}
+   if(!ev.eligibleIds.includes(roomSession.playerId)){panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Предприятие: '+safeText(ev.enterprise)+'. В этом раунде участвуют только игроки, разделившие наибольшую ставку предыдущего раунда.</p>';return;}
+   panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Введи свою ставку. Другие игроки её не увидят. Если наибольшая ставка окажется одинаковой у нескольких участников, между ними пройдёт повторный раунд.</p><label>Твоя ставка, ₽</label><input id="eventBid" type="number" min="1" step="1" placeholder="Например, 500"><button id="submitEpochEvent" class="next" style="width:100%;margin-top:12px">Подтвердить ставку</button><p class="muted">Подтвердили: '+ev.submitted+' из '+ev.total+'</p>';
+   document.getElementById("submitEpochEvent").onclick=async()=>{const btn=document.getElementById("submitEpochEvent");btn.disabled=true;try{const bid=Number(document.getElementById("eventBid").value);await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",{bid});await refreshEpochEvent(drawId)}catch(e){alert(e.message);btn.disabled=false}};
+   return;
+  }
   if(ev.mySubmission){panel.innerHTML='<b>Ответ принят</b><p>Ждём остальных участников: '+ev.submitted+' из '+ev.total+'. Твой выбор скрыт до общего раскрытия.</p>';return}
   const others=ev.players.filter(p=>p.id!==roomSession.playerId);
   let controls="";
@@ -431,7 +439,7 @@ async function refreshEpochEvent(drawId){
    controls='<label>Твой выбор</label><select id="eventTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select>';
   }else if(ev.type==="Банковская тайна"){
    const taken=ev.takenCells||[];
-   controls='<label>Выбери закрытую ячейку</label><select id="eventCell">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(taken.includes(n)?"disabled":"")+'>'+ (taken.includes(n)?"Ячейка "+n+" · занята":"Ячейка "+n)+'</option>').join("")+'</select>';
+   controls='<label>Выбери закрытую ячейку</label><select id="eventCell">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(taken.includes(n)?"disabled":"")+'>'+(taken.includes(n)?"Ячейка "+n+" · занята":"Ячейка "+n)+'</option>').join("")+'</select>';
   }else if(ev.type==="Тайный рейтинг"){
    controls='<p>Распредели всех остальных участников по местам. Первое место — 2 балла, второе — 1, остальные — 0.</p>'+others.map((p,i)=>'<label>Место '+(i+1)+'</label><select class="eventRank" data-rank="'+i+'"><option value="">Выбери игрока</option>'+others.map(q=>'<option value="'+q.id+'">'+safeText(q.name)+'</option>').join("")+'</select>').join("");
   }else if(ev.type==="Колесо экономики"){
@@ -449,10 +457,18 @@ async function refreshEpochEvent(drawId){
     await refreshEpochEvent(drawId);
    }catch(e){alert(e.message);btn.disabled=false}
   };
- }catch(e){panel.innerHTML='<b>Ошибка события</b><p>'+safeText(e.message)+'</p>'}
+ }catch(e){
+  if(roomCurrent?.title==="ЧЁРНЫЙ РЫНОК"){
+   if(roomSession?.hostToken){
+    panel.innerHTML='<b>Закрытый аукцион</b><p>Введи через запятую названия всех предприятий на игровом поле. Приложение случайно выберет одно для аукциона.</p><textarea id="auctionEnterprises" rows="3" placeholder="Предприятие 1, Предприятие 2, Предприятие 3"></textarea><button id="startClosedAuction" class="next" style="width:100%;margin-top:12px">Начать закрытый аукцион</button>';
+    document.getElementById("startClosedAuction").onclick=async()=>{const btn=document.getElementById("startClosedAuction");btn.disabled=true;try{const enterprises=document.getElementById("auctionEnterprises").value.split(",").map(x=>x.trim()).filter(Boolean);await api("/api/"+roomSession.code+"/events/"+drawId+"/start","POST",{enterprises},true);await refreshEpochEvent(drawId)}catch(err){alert(err.message);btn.disabled=false}};
+   }else panel.innerHTML='<b>Закрытый аукцион</b><p>Ожидаем, когда организатор запустит аукцион.</p>';
+  }else panel.innerHTML='<b>Ошибка события</b><p>'+safeText(e.message)+'</p>';
+ }
 }
 function renderEpochEventResult(panel,ev,names){
  const entries=ev.entries||[],r=ev.results||{};let html='<b>Результаты события · '+safeText(ev.type)+'</b>';
+ if(ev.type==="Закрытый аукцион")html+='<p>Предприятие: <strong>'+safeText(r.enterprise)+'</strong><br>Победитель: <strong>'+safeText(r.winnerName)+'</strong><br>Ставка: '+r.bid+' ₽</p><p>Вся выигравшая ставка перечисляется в банк.</p>';
  if(ev.type==="Тайное голосование")html+='<p>'+r.winners.map(id=>safeText(names[id])+' получает 400 ₽').join("<br>")+'</p><p class="muted">Голоса раскрыты всем участникам.</p>';
  if(ev.type==="Тайный союз")html+=r.pairs.length?'<p>'+r.pairs.map(pair=>safeText(names[pair[0]])+' и '+safeText(names[pair[1]])+' получают по 250 ₽.</p>').join(""):'<p>Взаимных выборов не оказалось.</p>';
  if(ev.type==="Банковская тайна")html+='<p>'+r.outcomes.map(x=>safeText(names[x.playerId])+': ячейка '+x.cell+' — '+(x.amount>0?"+":"")+x.amount+' ₽').join("<br>")+'</p>';
