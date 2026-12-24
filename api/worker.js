@@ -386,6 +386,37 @@ async function getState(request, env, code) {
 }
 
 const EVENT_TITLES = new Set(["ЧЁРНЫЙ РЫНОК","Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"]);
+const AUCTION_ENTERPRISES = [
+  "ТВ КАНАЛ «ПОД ЗВЕЗДАМИ КРЕМЛЯ»",
+  "МАЙНИНГ ФЕРМА",
+  "ЗА РОССИЮ FM",
+  "КОСМОДРОМ",
+  "ЕВРАЗИЙСКИЙ КАРГО",
+  "ЖЕЛЕЗНЫЙ ПОТОК",
+  "АЭРОТРАНС",
+  "ФИРМА ОДНОДНЕВКА",
+  "НАЦ. РИТЕЙЛ",
+  "АГРОПРОМ",
+  "СИЛА СИБИРИ",
+  "РОССТРОЙ",
+  "ГАЗИМПЕРИЯ",
+  "РОСДОБЫЧА",
+  "АТОМЭНЕРГО",
+  "НАЦ ХОЛДИНГ",
+  "РОССБЕР",
+  "СЕВЕРНЫЙ ПОТОК",
+  "ЦБ РОССИИ",
+  "РУССКИЙ КРИПТО-ОФФШОР",
+  "МВД",
+  "ФСБ",
+  "МИНОБОРОНЫ",
+  "АДМИНИСТРАЦИЯ ПРЕЗИДЕНТА",
+  "СОВЕТ ФЕДЕРАЦИИ",
+  "КРЫМСКИЙ МОСТ",
+  "ГОСДУМА",
+  "КРЕМЛЬ",
+  "ОРЕШНИК"
+];
 async function ensureEventTables(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS room_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -424,10 +455,7 @@ async function startEvent(request, env, code, drawId) {
   let payload = card[0] === "Банковская тайна" ? { cells: shuffledMystery() } : {};
   if (eventType === "Закрытый аукцион") {
     if (!await hostAuth(request, env, code)) return fail("Закрытый аукцион запускает организатор.", 403);
-    const data = await body(request);
-    const enterprises = String(data?.enterprises || "").split(",").map(x=>x.trim()).filter(Boolean);
-    if (!enterprises.length) return fail("Введи названия предприятий для случайного выбора.");
-    payload = { enterprise: shuffle(enterprises)[0], round: 1, eligible: (roomPlayers.results||[]).map(p=>p.id) };
+    payload = { enterprise: shuffle(AUCTION_ENTERPRISES)[0], round: 1, eligible: (roomPlayers.results||[]).map(p=>p.id) };
   }
   payload = JSON.stringify(payload);
   await env.DB.prepare("INSERT OR IGNORE INTO room_events (room_code, draw_id, event_type, status, payload, created_at) VALUES (?, ?, ?, 'open', ?, ?)")
@@ -486,8 +514,6 @@ async function submitEvent(request, env, code, drawId) {
   } else if (event.event_type === "Банковская тайна") {
     const cell = Number(data.cell);
     if (!Number.isInteger(cell) || cell < 1 || cell > 5) return fail("Выбери ячейку от 1 до 5.");
-    const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM room_event_entries WHERE event_id = ? AND json_extract(payload, '$.cell') = ?").bind(event.id, cell).first();
-    if (used && used.n) return fail("Эту ячейку уже выбрал другой участник.");
     value = { cell };
   } else if (event.event_type === "Колесо экономики") {
     value = { amount: [500,300,100,-100,-300,-500][crypto.getRandomValues(new Uint32Array(1))[0] % 6] };
@@ -496,8 +522,15 @@ async function submitEvent(request, env, code, drawId) {
     if (order.length !== others.length || new Set(order).size !== others.length || others.some(p => !order.includes(p.id))) return fail("Распредели всех остальных участников по местам.");
     value = { order };
   } else return fail("Неизвестный тип события.");
-  await env.DB.prepare("INSERT INTO room_event_entries (event_id, player_id, payload, submitted_at) VALUES (?, ?, ?, ?)")
-    .bind(event.id, player.id, JSON.stringify(value), Date.now()).run();
+  if (event.event_type === "Банковская тайна") {
+    const inserted = await env.DB.prepare(
+      "INSERT INTO room_event_entries (event_id, player_id, payload, submitted_at) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM room_event_entries WHERE event_id = ? AND json_extract(payload, '$.cell') = ?)"
+    ).bind(event.id, player.id, JSON.stringify(value), Date.now(), event.id, value.cell).run();
+    if (!inserted.meta.changes) return fail("Этот конверт уже выбрал другой участник. Выбери другой.", 409);
+  } else {
+    await env.DB.prepare("INSERT INTO room_event_entries (event_id, player_id, payload, submitted_at) VALUES (?, ?, ?, ?)")
+      .bind(event.id, player.id, JSON.stringify(value), Date.now()).run();
+  }
   const all = (await env.DB.prepare("SELECT player_id, payload FROM room_event_entries WHERE event_id = ?").bind(event.id).all()).results || [];
   const activeAll = all.filter(x=>eligibleIds.includes(x.player_id));
   if (activeAll.length === eligibleIds.length) {
