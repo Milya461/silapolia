@@ -383,7 +383,7 @@ async function getState(request, env, code) {
   });
 }
 
-const EVENT_TITLES = new Set(["Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"]);
+const EVENT_TITLES = new Set(["ЧЁРНЫЙ РЫНОК","Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"]);
 async function ensureEventTables(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS room_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -416,10 +416,20 @@ async function startEvent(request, env, code, drawId) {
   const card = DECKS.epoch[draw.card_id];
   if (!card || !EVENT_TITLES.has(card[0])) return fail("Для этой карты нет интерактивного события.", 400);
   const roomPlayers = await env.DB.prepare("SELECT id FROM players WHERE room_code = ? ORDER BY joined_at").bind(code).all();
+  if ((roomPlayers.results || []).length < 2) return fail("Для события нужны как минимум два участника.", 409);
   if (card[0] === "Банковская тайна" && (roomPlayers.results || []).length > 5) return fail("В «Банковской тайне» пять ячеек — участвовать могут не более пяти игроков.", 409);
-  const payload = card[0] === "Банковская тайна" ? JSON.stringify({ cells: shuffledMystery() }) : "{}";
+  const eventType = card[0] === "ЧЁРНЫЙ РЫНОК" ? "Закрытый аукцион" : card[0];
+  let payload = card[0] === "Банковская тайна" ? { cells: shuffledMystery() } : {};
+  if (eventType === "Закрытый аукцион") {
+    if (!await hostAuth(request, env, code)) return fail("Закрытый аукцион запускает организатор.", 403);
+    const data = await body(request);
+    const enterprises = String(data?.enterprises || "").split(",").map(x=>x.trim()).filter(Boolean);
+    if (!enterprises.length) return fail("Введи названия предприятий для случайного выбора.");
+    payload = { enterprise: shuffle(enterprises)[0], round: 1, eligible: (roomPlayers.results||[]).map(p=>p.id) };
+  }
+  payload = JSON.stringify(payload);
   await env.DB.prepare("INSERT OR IGNORE INTO room_events (room_code, draw_id, event_type, status, payload, created_at) VALUES (?, ?, ?, 'open', ?, ?)")
-    .bind(code, drawId, card[0], payload, Date.now()).run();
+    .bind(code, drawId, eventType, payload, Date.now()).run();
   const event = await env.DB.prepare("SELECT id FROM room_events WHERE draw_id = ? AND room_code = ?").bind(drawId, code).first();
   return json({ ok: true, eventId: event.id });
 }
@@ -434,11 +444,15 @@ async function getEvent(request, env, code, drawId) {
   const mine = (entries.results || []).find(x => x.player_id === player.id);
   const revealed = event.status === "revealed";
   const results = revealed ? JSON.parse(event.results || "{}") : null;
+  const payload = JSON.parse(event.payload || "{}");
+  const eligibleIds = payload.eligible || (players.results||[]).map(p=>p.id);
+  const activeEntries = (entries.results || []).filter(x=>eligibleIds.includes(x.player_id));
   const submittedNames = revealed ? (entries.results || []).map(x => ({ playerId:x.player_id, name:(players.results||[]).find(p=>p.id===x.player_id)?.name || "Игрок", value:JSON.parse(x.payload) })) : [];
   const takenCells = event.event_type === "Банковская тайна" && !revealed ? (entries.results || []).map(x=>JSON.parse(x.payload).cell) : [];
   return json({
     id:event.id, drawId:Number(drawId), type:event.event_type, status:event.status,
-    players:players.results||[], submitted:(entries.results||[]).length, total:(players.results||[]).length,
+    players:players.results||[], submitted:activeEntries.length, total:eligibleIds.length,
+    eligibleIds, enterprise:payload.enterprise||null, round:payload.round||1,
     mySubmission:mine ? JSON.parse(mine.payload) : null,
     takenCells, results, entries:revealed ? submittedNames : []
   });
@@ -457,7 +471,14 @@ async function submitEvent(request, env, code, drawId) {
   if (existing) return fail("Ты уже отправил свой ответ.", 409);
   let value = {};
   const others = players.filter(p => p.id !== player.id);
-  if (event.event_type === "Тайное голосование" || event.event_type === "Тайный союз" || event.event_type === "Экономический рейтинг") {
+  const eventPayload = JSON.parse(event.payload || "{}");
+  const eligibleIds = eventPayload.eligible || players.map(p=>p.id);
+  if (!eligibleIds.includes(player.id)) return fail("Этот раунд закрытого аукциона проводится только среди участников с одинаковой наибольшей ставкой.", 403);
+  if (event.event_type === "Закрытый аукцион") {
+    const bid = Number(data.bid);
+    if (!Number.isFinite(bid) || bid < 1) return fail("Укажи ставку не меньше 1 ₽.");
+    value = { bid: Math.floor(bid) };
+  } else if (event.event_type === "Тайное голосование" || event.event_type === "Тайный союз" || event.event_type === "Экономический рейтинг") {
     if (!others.some(p => p.id === data.targetId)) return fail("Выбери другого участника. За себя голосовать нельзя.");
     value = { targetId:data.targetId };
   } else if (event.event_type === "Банковская тайна") {
@@ -476,10 +497,21 @@ async function submitEvent(request, env, code, drawId) {
   await env.DB.prepare("INSERT INTO room_event_entries (event_id, player_id, payload, submitted_at) VALUES (?, ?, ?, ?)")
     .bind(event.id, player.id, JSON.stringify(value), Date.now()).run();
   const all = (await env.DB.prepare("SELECT player_id, payload FROM room_event_entries WHERE event_id = ?").bind(event.id).all()).results || [];
-  if (all.length === players.length) {
-    const parsed = all.map(x => ({ playerId:x.player_id, name:players.find(p=>p.id===x.player_id)?.name || "Игрок", value:JSON.parse(x.payload) }));
+  const activeAll = all.filter(x=>eligibleIds.includes(x.player_id));
+  if (activeAll.length === eligibleIds.length) {
+    const parsed = activeAll.map(x => ({ playerId:x.player_id, name:players.find(p=>p.id===x.player_id)?.name || "Игрок", value:JSON.parse(x.payload) }));
     let results = {};
-    if (event.event_type === "Тайное голосование") {
+    if (event.event_type === "Закрытый аукцион") {
+      const highest = Math.max(...parsed.map(x=>x.value.bid));
+      const tied = parsed.filter(x=>x.value.bid===highest);
+      if (tied.length > 1) {
+        const nextPayload = { ...eventPayload, round:(eventPayload.round||1)+1, eligible:tied.map(x=>x.playerId) };
+        await env.DB.prepare("DELETE FROM room_event_entries WHERE event_id = ?").bind(event.id).run();
+        await env.DB.prepare("UPDATE room_events SET payload=?, status='open', results=NULL WHERE id=?").bind(JSON.stringify(nextPayload),event.id).run();
+        return json({ ok:true, submitted:true, revealed:false, tie:true, nextRound:nextPayload.round });
+      }
+      results = { enterprise:eventPayload.enterprise, winnerId:tied[0].playerId, winnerName:tied[0].name, bid:highest, round:eventPayload.round||1, payment:"Вся выигравшая ставка перечисляется в банк." };
+    } else if (event.event_type === "Тайное голосование") {
       const counts = {}; parsed.forEach(x => counts[x.value.targetId] = (counts[x.value.targetId]||0)+1);
       const max = Math.max(...Object.values(counts));
       results = { winners:players.filter(p=>counts[p.id]===max).map(p=>p.id), reward:400, counts };
