@@ -58,6 +58,21 @@ button,input,select{font:inherit}button{cursor:pointer}
 .footer{text-align:center;margin:30px 20px 0;padding-top:14px;border-top:4px solid #080808;color:#080808;font-size:10px;letter-spacing:.12em;font-weight:900}
 @media(max-width:430px){.head{height:150px;margin-bottom:24px}.grid{gap:11px;padding:0 16px}.cat{padding:13px;min-height:132px}.cat b{font-size:12px;margin-top:24px}.cat small{font-size:10px}.topTools{margin-left:16px;margin-right:16px}.manage{margin-left:16px;margin-right:16px}#play{padding:0 16px}.actions button{font-size:15px}.homeIntro{margin-left:16px;margin-right:16px}.modalActions{grid-template-columns:1fr}}
 
+
+/* Интерактивные конверты и колесо экономики */
+.envelope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.envelope{position:relative;min-height:105px;border:3px solid #080808;background:#fff9df;box-shadow:4px 4px 0 #080808;padding:30px 5px 9px;font-size:11px;font-weight:900;letter-spacing:.04em;overflow:hidden}
+.envelope:before{content:"";position:absolute;left:50%;top:9px;width:0;height:0;transform:translateX(-50%);border-left:37px solid transparent;border-right:37px solid transparent;border-top:32px solid #f47ba5;filter:drop-shadow(0 2px 0 #080808)}
+.envelope:after{content:"✉";position:absolute;top:31px;left:50%;transform:translateX(-50%);font-size:23px;color:#080808}
+.envelope.selected{background:#08b6cc;transform:translate(2px,2px);box-shadow:2px 2px 0 #080808}
+.envelope.taken{opacity:.35;filter:grayscale(1);box-shadow:none;cursor:not-allowed}
+.wheelStage{position:relative;width:min(78vw,310px);margin:22px auto 18px;padding-top:12px}
+.wheelPointer{position:absolute;z-index:2;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:0;border-bottom:32px solid #080808;filter:drop-shadow(0 2px 0 #f59a00)}
+.economyWheel{position:relative;width:100%;aspect-ratio:1;border:5px solid #080808;border-radius:50%;background:conic-gradient(from -30deg,#f47ba5 0 60deg,#f59a00 60deg 120deg,#08b6cc 120deg 180deg,#fff 180deg 240deg,#f47ba5 240deg 300deg,#f59a00 300deg 360deg);box-shadow:6px 6px 0 #080808;transition:transform 4.8s cubic-bezier(.12,.72,.08,1)}
+.economyWheel:after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border:4px solid #080808;border-radius:50%;background:#fff}
+.economyWheel span{position:absolute;left:50%;top:50%;font-weight:900;font-size:clamp(12px,3.5vw,16px);white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-105px) rotate(calc(0deg - var(--a)))}
+.wheelOutcome{text-align:center;font-size:22px;font-weight:900;margin:12px 0}
+@media(max-width:390px){.envelope-grid{gap:8px}.envelope{min-height:94px;font-size:10px}.economyWheel span{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-88px) rotate(calc(0deg - var(--a)))}}
 </style>
 <body><main class="wrap"><header class="head"><div class="ey">ИГРА НА БОЛЬШИЕ ДЕНЬГИ</div><div class="logo">СИЛАПОЛИЯ</div><div class="muted">События, сделки и люди, которые меняют ход игры.</div></header>
 <section id="home"><section id="roomPanel" style="margin:0 20px 18px;padding:14px;border:3px solid #080808;background:#fff;box-shadow:5px 5px 0 #080808"><b style="display:block;margin-bottom:8px">ОБЩАЯ ИГРА С ТЕЛЕФОНОВ</b><div id="roomDisconnected"><input id="roomName" placeholder="Твоё имя" style="width:100%;padding:12px;border:2px solid #080808;margin-bottom:8px"><button id="createRoomBtn" class="next" style="width:100%;margin-bottom:8px">Создать комнату</button><div class="inline"><input id="roomCodeInput" placeholder="Код комнаты" style="text-transform:uppercase"><button id="joinRoomBtn" class="restart">Войти</button></div></div><div id="roomConnected" class="hide"><div style="font-size:14px;margin-bottom:8px">Комната: <b id="roomCodeLabel"></b><br>Ты: <b id="roomMeLabel"></b></div><div id="roomPlayers" class="muted"></div><button id="startRoomBtn" class="next" style="width:100%;margin-top:10px">Начать игру</button><button id="leaveRoomBtn" class="restart" style="width:100%;margin-top:8px">Отключиться от комнаты</button></div></section><section id="sharedFeed" style="margin:0 20px 18px;padding:14px;border:3px solid #080808;background:#fff;box-shadow:5px 5px 0 #080808"><b>КАРТЫ, КОТОРЫЕ ВЫПАЛИ УЧАСТНИКАМ</b><div id="sharedFeedList" class="muted" style="margin-top:8px">Пока никто не вытянул общих карт.</div></section>
@@ -420,21 +435,37 @@ async function loadEpochEvent(card){
   await refreshEpochEvent(card.id);
  }catch(e){wrap.innerHTML='<b>Событие недоступно</b><p>'+safeText(e.message)+'</p>'}
 }
+function economyWheelMarkup(){
+ return '<div class="wheelStage"><div class="wheelPointer"></div><div class="economyWheel" id="economyWheel"><span style="--a:0deg">+500</span><span style="--a:60deg">+300</span><span style="--a:120deg">+100</span><span style="--a:180deg">−100</span><span style="--a:240deg">−300</span><span style="--a:300deg">−500</span></div></div>';
+}
+function spinEconomyWheel(amount){
+ const wheel=document.getElementById("economyWheel");if(!wheel)return;
+ const values=[500,300,100,-100,-300,-500],index=values.indexOf(Number(amount));if(index<0)return;
+ setTimeout(()=>{wheel.style.transform="rotate("+(8*360-index*60)+"deg)";},80);
+}
 async function refreshEpochEvent(drawId){
- const panel=document.getElementById("epochEventPanel");if(!panel||panel.querySelector("#auctionEnterprises"))return;
+ const panel=document.getElementById("epochEventPanel");if(!panel)return;
  try{
   const ev=await api("/api/"+roomSession.code+"/events/"+drawId+"/state");
   const names=Object.fromEntries(ev.players.map(p=>[p.id,p.name]));
   if(ev.status==="revealed"){renderEpochEventResult(panel,ev,names);return}
   if(ev.type==="Закрытый аукцион"){
-   if(ev.mySubmission){panel.innerHTML='<b>Ставка принята · раунд '+ev.round+'</b><p>Ждём остальных участников раунда: '+ev.submitted+' из '+ev.total+'. Твоя ставка скрыта.</p>';return;}
+   if(ev.mySubmission){panel.innerHTML='<b>Ставка принята · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Ждём остальных участников раунда: '+ev.submitted+' из '+ev.total+'. Твоя ставка скрыта.</p>';return;}
+   if(!ev.eligibleIds.includes(roomSession.playerId)){panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>В этом раунде участвуют только игроки, разделившие наибольшую ставку предыдущего раунда.</p>';return;}
    if(panel.querySelector("#submitEpochEvent")){const wait=panel.querySelector(".muted");if(wait)wait.textContent="Подтвердили: "+ev.submitted+" из "+ev.total;return;}
-   if(!ev.eligibleIds.includes(roomSession.playerId)){panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Предприятие: '+safeText(ev.enterprise)+'. В этом раунде участвуют только игроки, разделившие наибольшую ставку предыдущего раунда.</p>';return;}
-   panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Введи свою ставку. Другие игроки её не увидят. Если наибольшая ставка окажется одинаковой у нескольких участников, между ними пройдёт повторный раунд.</p><label>Твоя ставка, ₽</label><input id="eventBid" type="number" min="1" step="1" placeholder="Например, 500"><button id="submitEpochEvent" class="next" style="width:100%;margin-top:12px">Подтвердить ставку</button><p class="muted">Подтвердили: '+ev.submitted+' из '+ev.total+'</p>';
+   panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Случайно выбрано предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Введи свою ставку. Другие игроки её не увидят. При равенстве наибольших ставок между претендентами пройдёт повторный раунд.</p><label>Твоя ставка, ₽</label><input id="eventBid" type="number" min="1" step="1" placeholder="Например, 500"><button id="submitEpochEvent" class="next" style="width:100%;margin-top:12px">Подтвердить ставку</button><p class="muted">Подтвердили: '+ev.submitted+' из '+ev.total+'</p>';
    document.getElementById("submitEpochEvent").onclick=async()=>{const btn=document.getElementById("submitEpochEvent");btn.disabled=true;try{const bid=Number(document.getElementById("eventBid").value);await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",{bid});await refreshEpochEvent(drawId)}catch(e){alert(e.message);btn.disabled=false}};
    return;
   }
-  if(ev.mySubmission){panel.innerHTML='<b>Ответ принят</b><p>Ждём остальных участников: '+ev.submitted+' из '+ev.total+'. Твой выбор скрыт до общего раскрытия.</p>';return}
+  if(ev.mySubmission){
+   if(ev.type==="Колесо экономики"){
+    const amount=Number(ev.mySubmission.amount);
+    if(panel.dataset.wheelAmount===String(amount)){const wait=panel.querySelector("#eventWait");if(wait)wait.textContent="Запустили: "+ev.submitted+" из "+ev.total;return;}
+    panel.innerHTML='<b>Твоё колесо остановилось!</b>'+economyWheelMarkup()+'<div class="wheelOutcome">'+(amount>0?"+":"")+amount+' ₽</div><p class="muted" id="eventWait">Запустили: '+ev.submitted+' из '+ev.total+'. Ждём остальных участников.</p>';
+    panel.dataset.wheelAmount=String(amount);spinEconomyWheel(amount);return;
+   }
+   panel.innerHTML='<b>Ответ принят</b><p>Ждём остальных участников: '+ev.submitted+' из '+ev.total+'. Твой выбор скрыт до общего раскрытия.</p>';return;
+  }
   if(panel.querySelector("#submitEpochEvent")){const wait=panel.querySelector("#eventWait");if(wait)wait.textContent="Ответили: "+ev.submitted+" из "+ev.total;return}
   const others=ev.players.filter(p=>p.id!==roomSession.playerId);
   let controls="";
@@ -442,19 +473,22 @@ async function refreshEpochEvent(drawId){
    controls='<label>Твой выбор</label><select id="eventTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select>';
   }else if(ev.type==="Банковская тайна"){
    const taken=ev.takenCells||[];
-   controls='<label>Выбери закрытую ячейку</label><select id="eventCell">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(taken.includes(n)?"disabled":"")+'>'+(taken.includes(n)?"Ячейка "+n+" · занята":"Ячейка "+n)+'</option>').join("")+'</select>';
+   controls='<label>Выбери один из пяти закрытых конвертов</label><div class="envelope-grid">'+[1,2,3,4,5].map(n=>'<button type="button" class="envelope '+(taken.includes(n)?"taken":"")+'" data-envelope="'+n+'" '+(taken.includes(n)?"disabled":"")+'><span>КОНВЕРТ '+String(n).padStart(2,"0")+'</span></button>').join("")+'</div><input id="eventCell" type="hidden"><p class="muted" id="envelopeChoice">Выбери конверт. Его содержимое пока скрыто.</p>';
   }else if(ev.type==="Тайный рейтинг"){
    controls='<p>Распредели всех остальных участников по местам. Первое место — 2 балла, второе — 1, остальные — 0.</p>'+others.map((p,i)=>'<label>Место '+(i+1)+'</label><select class="eventRank" data-rank="'+i+'"><option value="">Выбери игрока</option>'+others.map(q=>'<option value="'+q.id+'">'+safeText(q.name)+'</option>').join("")+'</select>').join("");
   }else if(ev.type==="Колесо экономики"){
-   controls='<p>Нажми кнопку один раз. Результат будет случайным и сразу закрепится за тобой.</p>';
+   controls='<p>Нажми на колесо один раз. Оно прокрутится и остановится на твоём результате.</p>'+economyWheelMarkup();
   }
-  panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>Ответы остальных участников не видны. Результаты откроются, когда ответят все.</p>'+controls+'<button id="submitEpochEvent" class="next" style="width:100%;margin-top:12px">'+(ev.type==="Колесо экономики"?"Запустить колесо":"Подтвердить выбор")+'</button><p class="muted" id="eventWait">Ответили: '+ev.submitted+' из '+ev.total+'</p>';
+  panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>'+(ev.type==="Банковская тайна"?"Каждый участник выбирает один конверт. Чужой выбор не виден. Содержимое откроется, когда ответят все.":"Ответы остальных участников не видны. Результаты откроются, когда ответят все.")+'</p>'+controls+'<button id="submitEpochEvent" class="next" style="width:100%;margin-top:12px" '+(ev.type==="Банковская тайна"?"disabled":"")+'>'+(ev.type==="Колесо экономики"?"КРУТИТЬ КОЛЕСО":"Подтвердить выбор")+'</button><p class="muted" id="eventWait">Ответили: '+ev.submitted+' из '+ev.total+'</p>';
+  if(ev.type==="Банковская тайна"){
+   document.querySelectorAll("[data-envelope]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-envelope]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");document.getElementById("eventCell").value=b.dataset.envelope;document.getElementById("submitEpochEvent").disabled=false;document.getElementById("envelopeChoice").textContent="Выбран конверт №"+b.dataset.envelope+". Подтверди выбор.";});
+  }
   document.getElementById("submitEpochEvent").onclick=async()=>{
    const btn=document.getElementById("submitEpochEvent");btn.disabled=true;
    try{
     let data={};
     if(["Тайное голосование","Тайный союз","Экономический рейтинг"].includes(ev.type))data.targetId=document.getElementById("eventTarget").value;
-    else if(ev.type==="Банковская тайна")data.cell=Number(document.getElementById("eventCell").value);
+    else if(ev.type==="Банковская тайна"){data.cell=Number(document.getElementById("eventCell").value);if(!data.cell)throw Error("Сначала выбери конверт.");}
     else if(ev.type==="Тайный рейтинг")data.order=Array.from(document.querySelectorAll(".eventRank")).map(x=>x.value);
     await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",data);
     await refreshEpochEvent(drawId);
@@ -462,10 +496,7 @@ async function refreshEpochEvent(drawId){
   };
  }catch(e){
   if(roomCurrent?.title==="ЧЁРНЫЙ РЫНОК"){
-   if(roomSession?.hostToken){
-    panel.innerHTML='<b>Закрытый аукцион</b><p>Введи через запятую названия всех предприятий на игровом поле. Приложение случайно выберет одно для аукциона.</p><textarea id="auctionEnterprises" rows="3" placeholder="Предприятие 1, Предприятие 2, Предприятие 3"></textarea><button id="startClosedAuction" class="next" style="width:100%;margin-top:12px">Начать закрытый аукцион</button>';
-    document.getElementById("startClosedAuction").onclick=async()=>{const btn=document.getElementById("startClosedAuction");const enterprises=document.getElementById("auctionEnterprises").value.split(",").map(x=>x.trim()).filter(Boolean);if(!enterprises.length){alert("Введи хотя бы одно предприятие.");return}btn.disabled=true;panel.innerHTML="<b>Запускаем закрытый аукцион…</b>";try{await api("/api/"+roomSession.code+"/events/"+drawId+"/start","POST",{enterprises},true);await refreshEpochEvent(drawId)}catch(err){alert(err.message);panel.innerHTML="<b>Не удалось запустить аукцион</b><p>"+safeText(err.message)+"</p>";}};
-   }else panel.innerHTML='<b>Закрытый аукцион</b><p>Ожидаем, когда организатор запустит аукцион.</p>';
+   panel.innerHTML='<b>Закрытый аукцион</b><p>Ожидаем, когда организатор откроет событие. Предприятие будет выбрано случайно из общего списка.</p>';
   }else panel.innerHTML='<b>Ошибка события</b><p>'+safeText(e.message)+'</p>';
  }
 }
@@ -474,9 +505,15 @@ function renderEpochEventResult(panel,ev,names){
  if(ev.type==="Закрытый аукцион")html+='<p>Предприятие: <strong>'+safeText(r.enterprise)+'</strong><br>Победитель: <strong>'+safeText(r.winnerName)+'</strong><br>Ставка: '+r.bid+' ₽</p><p>Вся выигравшая ставка перечисляется в банк.</p>';
  if(ev.type==="Тайное голосование")html+='<p>'+r.winners.map(id=>safeText(names[id])+' получает 400 ₽').join("<br>")+'</p><p class="muted">Голоса раскрыты всем участникам.</p>';
  if(ev.type==="Тайный союз")html+=r.pairs.length?'<p>'+r.pairs.map(pair=>safeText(names[pair[0]])+' и '+safeText(names[pair[1]])+' получают по 250 ₽.</p>').join(""):'<p>Взаимных выборов не оказалось.</p>';
- if(ev.type==="Банковская тайна")html+='<p>'+r.outcomes.map(x=>safeText(names[x.playerId])+': ячейка '+x.cell+' — '+(x.amount>0?"+":"")+x.amount+' ₽').join("<br>")+'</p>';
+ if(ev.type==="Банковская тайна")html+='<p>'+r.outcomes.map(x=>safeText(names[x.playerId])+': конверт №'+x.cell+' — '+(x.amount>0?"+":"")+x.amount+' ₽').join("<br>")+'</p>';
  if(ev.type==="Экономический рейтинг")html+='<p>'+entries.map(x=>safeText(x.name)+' прогнозирует: '+safeText(names[x.value.targetId]||"—")).join("<br>")+'</p><p>Сверьте наличные при всех: верный прогноз +400 ₽, неверный −100 ₽.</p>';
- if(ev.type==="Колесо экономики")html+='<p>'+r.outcomes.map(x=>safeText(names[x.playerId])+': '+(x.amount>0?"+":"")+x.amount+' ₽').join("<br>")+'</p>';
+ if(ev.type==="Колесо экономики"){
+  const mine=(r.outcomes||[]).find(x=>x.playerId===roomSession.playerId);
+  html+='<p>'+r.outcomes.map(x=>safeText(names[x.playerId])+': '+(x.amount>0?"+":"")+x.amount+' ₽').join("<br>")+'</p>';
+  panel.innerHTML=html+'<p class="muted">Результаты открыты у всех участников.</p>';
+  if(mine){panel.insertAdjacentHTML("afterbegin",economyWheelMarkup()+'<div class="wheelOutcome">Твой результат: '+(mine.amount>0?"+":"")+mine.amount+' ₽</div>');spinEconomyWheel(mine.amount);}
+  return;
+ }
  if(ev.type==="Тайный рейтинг")html+='<p>'+ev.players.map(p=>safeText(p.name)+': '+r.scores[p.id]+' балл(ов)').join("<br>")+'</p><p>Получают 500 ₽: '+r.winners.map(id=>safeText(names[id])).join(", ")+'<br>Платят 200 ₽: '+r.losers.map(id=>safeText(names[id])).join(", ")+'</p>';
  panel.innerHTML=html+'<p class="muted">Результаты открыты у всех участников.</p>';
 }
