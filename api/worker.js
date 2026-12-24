@@ -305,6 +305,7 @@ async function drawCard(request, env, code) {
         SELECT ?, ?, d.card_id, ?, 0, 0, ?
         FROM room_decks d
         WHERE d.room_code = ? AND d.category = ?
+          AND NOT (d.category = 'epoch' AND d.card_id IN (8, 11))
           AND NOT EXISTS (
             SELECT 1 FROM draws x
             WHERE x.room_code = d.room_code
