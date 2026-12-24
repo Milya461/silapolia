@@ -346,6 +346,9 @@ async function api(path,method="GET",data=null,host=false){
  if(!r.ok)throw Error(j.error||"Ошибка сервера");return j;
 }
 function setRoom(on){document.getElementById("roomDisconnected").classList.toggle("hide",on);document.getElementById("roomConnected").classList.toggle("hide",!on)}
+function isInteractiveSanction(c){
+ return c&&c.category==="sanc"&&["Опасный выбор","Аукцион наоборот","Плохой договор"].includes(c.title);
+}
 function isInteractivePrivilege(c){
  return c&&c.category==="priv"&&["Тайный сундук","Двойная ставка","Рискованный капитал","Наследство"].includes(c.title);
 }
@@ -392,8 +395,8 @@ function isInteractiveEpoch(c){return c&&c.category==="epoch"&&["ЧЁРНЫЙ Р
 function renderSharedCards(){
  const allCards=roomState?.sharedCards||[],cards=allCards.filter(c=>!c.completed),list=document.getElementById("sharedFeedList");
  if(!cards.length){list.textContent=allCards.length?"Все выпавшие карты уже использованы.":"Пока никто не вытянул общих карт."}
- else{list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p>'+(isInteractiveEpoch(c)?'<button class="next" data-open-event="'+c.id+'" style="margin-top:8px">Участвовать в событии</button>':'')+'</div>').join("")}
- document.querySelectorAll("[data-open-event]").forEach(b=>b.onclick=()=>{const c=cards.find(x=>x.id===Number(b.dataset.openEvent));if(c){k="epoch";roomCurrent=c;home.classList.add("hide");play.classList.remove("hide");document.getElementById("name").textContent=N.epoch;document.getElementById("count").textContent="СОБЫТИЕ ЭПОХИ";renderRoomCurrent();}});
+ else{list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p>'+((isInteractiveEpoch(c)||isInteractiveSanction(c))?'<button class="next" data-open-event="'+c.id+'" style="margin-top:8px">Открыть интерактивную карту</button>':'')+'</div>').join("")}
+ document.querySelectorAll("[data-open-event]").forEach(b=>b.onclick=()=>{const c=cards.find(x=>x.id===Number(b.dataset.openEvent));if(c){k=c.category;roomCurrent=c;home.classList.add("hide");play.classList.remove("hide");document.getElementById("name").textContent=N[k];document.getElementById("count").textContent=isInteractiveSanction(c)?"ИНТЕРАКТИВНАЯ САНКЦИЯ":"СОБЫТИЕ ЭПОХИ";renderRoomCurrent();}});
  const privateVip=(roomState?.myCards||[]).filter(c=>c.category==="vip"&&c.active&&!c.completed).map(c=>({...c,playerName:roomSession.name,isMine:true}));
  const activeCards=[...cards.filter(c=>c.active),...privateVip],active=activeCards.length;
  ["activeCountHome","activeCountPlay","activeCountModal"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=active?"· "+active:""});
@@ -413,7 +416,7 @@ async function refreshRoom(showError=false){
   document.getElementById("roomPlayers").innerHTML="<b>Участники:</b><br>"+roomState.players.map(p=>safeText(p.name)+(p.id===roomSession.playerId?" (ты)":"")).join("<br>");
   document.getElementById("startRoomBtn").style.display=roomSession.hostToken?"block":"none";
   setRoom(true);renderSharedCards();
-  if(roomCurrent){const c=roomState.myCards.find(x=>x.id===roomCurrent.id)||roomState.sharedCards.find(x=>x.id===roomCurrent.id);if(c)roomCurrent=c;if(isInteractiveEpoch(roomCurrent))refreshEpochEvent(roomCurrent.id);}
+  if(roomCurrent){const c=roomState.myCards.find(x=>x.id===roomCurrent.id)||roomState.sharedCards.find(x=>x.id===roomCurrent.id);if(c)roomCurrent=c;if(isInteractiveEpoch(roomCurrent))refreshEpochEvent(roomCurrent.id);else if(isInteractiveSanction(roomCurrent))refreshSanctionEvent(roomCurrent.id);}
   if(roomState.room.status==="finished"){clearInterval(roomPoll);roomPoll=null;}
  }catch(e){if(showError)alert(e.message);else if(!roomState)setRoom(false)}
 }
@@ -466,7 +469,7 @@ async function drawSharedCard(){
   document.getElementById("name").textContent=N[k];document.getElementById("count").textContent="ТВОЯ КАРТА";
   const c=document.getElementById("card");c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
   c.querySelector(".tag").textContent=N[k]+" · КАРТА";c.querySelector("h1").textContent=roomCurrent.title;c.querySelector(".effect").textContent=roomCurrent.effect;
-  if(isInteractivePrivilege(roomCurrent))loadPrivilegeEvent(roomCurrent);else if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);
+  if(isInteractivePrivilege(roomCurrent))loadPrivilegeEvent(roomCurrent);else if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);else if(isInteractiveSanction(roomCurrent))loadSanctionEvent(roomCurrent);
   document.getElementById("next").style.display="block";document.getElementById("next").textContent="Получить следующую карту →";document.getElementById("addActiveBtn").style.display="block";document.getElementById("restart").style.display="block";
   document.getElementById("hideVipBtn").style.display=k==="vip"?"block":"none";await refreshRoom(false);
  }catch(e){alert(e.message)}
@@ -477,6 +480,63 @@ document.getElementById("joinRoomBtn").onclick=joinSharedRoom;
 document.getElementById("startRoomBtn").onclick=async()=>{try{await api("/api/"+roomSession.code+"/start","POST",{},true);roomCurrent=null;await refreshRoom(true);alert("Новая игра началась. Колоды перемешаны.")}catch(e){alert(e.message)}};
 document.getElementById("leaveRoomBtn").onclick=()=>{if(!confirm("Отключиться от комнаты на этом телефоне?"))return;clearInterval(roomPoll);roomPoll=null;roomSession=null;roomState=null;roomCurrent=null;saveRoom();setRoom(false)};
 
+function sanctionOwner(card){return card&&card.playerId===roomSession.playerId;}
+async function loadSanctionEvent(card){
+ const old=document.getElementById("sanctionEventPanel");if(old)old.remove();
+ if(!isInteractiveSanction(card))return;
+ const panel=document.createElement("div");panel.id="sanctionEventPanel";panel.className="done";
+ document.getElementById("card").appendChild(panel);
+ if(card.title==="Аукцион наоборот"&&sanctionOwner(card)){
+  panel.innerHTML='<b>Аукцион наоборот</b><p>Укажи своё предприятие. Остальные участники тайно предложат за него сумму со своих телефонов.</p><label>Название предприятия</label><input id="reverseEnterprise" placeholder="Например, Росстрой"><button id="startSanctionEvent" class="next" style="width:100%;margin-top:12px">Открыть закрытые ставки</button>';
+  document.getElementById("startSanctionEvent").onclick=async()=>{const btn=document.getElementById("startSanctionEvent");btn.disabled=true;try{const enterprise=document.getElementById("reverseEnterprise").value.trim();if(!enterprise)throw Error("Укажи название предприятия.");await api("/api/"+roomSession.code+"/events/"+card.id+"/start","POST",{enterprise});await refreshSanctionEvent(card.id)}catch(e){alert(e.message);btn.disabled=false}};
+  return;
+ }
+ if(sanctionOwner(card)){
+  try{await api("/api/"+roomSession.code+"/events/"+card.id+"/start","POST",{});}catch(e){panel.innerHTML='<b>Не удалось открыть карту</b><p>'+safeText(e.message)+'</p>';return;}
+ }
+ await refreshSanctionEvent(card.id);
+}
+async function refreshSanctionEvent(drawId){
+ const panel=document.getElementById("sanctionEventPanel");if(!panel)return;
+ try{
+  const ev=await api("/api/"+roomSession.code+"/events/"+drawId+"/state");
+  const names=Object.fromEntries(ev.players.map(p=>[p.id,p.name]));
+  if(ev.status==="revealed"){
+   const r=ev.results||{};
+   if(ev.type==="Аукцион наоборот"){
+    panel.innerHTML='<b>Аукцион наоборот · результаты</b><p>Предприятие: <strong>'+safeText(r.enterprise)+'</strong><br>Владелец: '+safeText(r.ownerName)+'<br>Победитель: <strong>'+safeText(r.winnerName)+'</strong><br>Ставка: '+r.bid+' ₽</p><p>'+safeText(r.payment)+'</p>';
+   }else if(ev.type==="Опасный выбор"||ev.type==="Плохой договор"){
+    let detail=safeText(r.description||"");
+    if(r.targetName)detail+='<br>Игрок: <strong>'+safeText(r.targetName)+'</strong>';
+    if(r.enterprise)detail+='<br>Предприятие: <strong>'+safeText(r.enterprise)+'</strong>';
+    panel.innerHTML='<b>'+safeText(ev.type)+' · выбранное последствие</b><p>'+detail+'</p><p class="muted">Результат виден всем участникам. Выполните денежное последствие вручную.</p>';
+   }
+   return;
+  }
+  if(ev.type==="Аукцион наоборот"){
+   if(ev.mySubmission){panel.innerHTML='<b>Ставка принята · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Ставка скрыта. Ждём остальных: '+ev.submitted+' из '+ev.total+'.';return;}
+   if(!ev.eligibleIds.includes(roomSession.playerId)){panel.innerHTML='<b>Аукцион наоборот · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Ты владелец карты. Остальные участники отправляют закрытые ставки: '+ev.submitted+' из '+ev.total+'.</p>';return;}
+   panel.innerHTML='<b>Аукцион наоборот · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Введи тайную ставку. Остальные не увидят её до завершения приёма ставок. При равенстве наибольших ставок будет повторный раунд.</p><label>Твоя ставка, ₽</label><input id="reverseBid" type="number" min="1" step="1" placeholder="Например, 500"><button id="submitSanctionEvent" class="next" style="width:100%;margin-top:12px">Отправить ставку</button><p class="muted">Ставки отправлены: '+ev.submitted+' из '+ev.total+'</p>';
+   document.getElementById("submitSanctionEvent").onclick=async()=>{const btn=document.getElementById("submitSanctionEvent");btn.disabled=true;try{const bid=Number(document.getElementById("reverseBid").value);await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",{bid});await refreshSanctionEvent(drawId)}catch(e){alert(e.message);btn.disabled=false}};
+   return;
+  }
+  if(ev.type==="Опасный выбор"||ev.type==="Плохой договор"){
+   if(!sanctionOwner(roomCurrent)){panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>Владелец карты выбирает одно из закрытых последствий на своём телефоне.</p>';return;}
+   const others=ev.players.filter(p=>p.id!==roomSession.playerId);
+   let controls='';
+   if(ev.type==="Опасный выбор"){
+    controls='<label>Выбери последствие</label><select id="sanctionChoice"><option value="lose200">Потерять 200 ₽</option><option value="pay100">Отдать 100 ₽ выбранному игроку</option><option value="skipPurchase">Пропустить следующую возможность купить предприятие</option></select><div id="sanctionTargetWrap" style="display:none"><label>Кому передать 100 ₽</label><select id="sanctionTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select></div>';
+   }else{
+    controls='<label>Выбери закрытый договор</label><select id="sanctionChoice"><option value="bank300">Договор №1</option><option value="pay200">Договор №2</option><option value="lostIncome">Договор №3</option></select><div id="sanctionTargetWrap" style="display:none"><label>Какому сопернику заплатить 200 ₽</label><select id="sanctionTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select></div><div id="sanctionEnterpriseWrap" style="display:none"><label>Твоё предприятие</label><input id="sanctionEnterprise" placeholder="Название предприятия"></div>';
+   }
+   panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>'+(ev.type==="Опасный выбор"?"Выбери одно последствие.":"Три договора закрыты. Выбери один — условие откроется после подтверждения.")+'</p>'+controls+'<button id="submitSanctionChoice" class="next" style="width:100%;margin-top:12px">Открыть выбор</button>';
+   const choice=document.getElementById("sanctionChoice");
+   const update=()=>{const v=choice.value;const tw=document.getElementById("sanctionTargetWrap"),ew=document.getElementById("sanctionEnterpriseWrap");if(tw)tw.style.display=(v==="pay100"||v==="pay200")?"block":"none";if(ew)ew.style.display=v==="lostIncome"?"block":"none";};
+   choice.onchange=update;update();
+   document.getElementById("submitSanctionChoice").onclick=async()=>{const btn=document.getElementById("submitSanctionChoice");btn.disabled=true;try{const v=choice.value,data={choice:v};if(v==="pay100"||v==="pay200")data.targetId=document.getElementById("sanctionTarget").value;if(v==="lostIncome")data.enterprise=document.getElementById("sanctionEnterprise").value.trim();await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",data);await refreshSanctionEvent(drawId)}catch(e){alert(e.message);btn.disabled=false}};
+  }
+ }catch(e){panel.innerHTML='<b>'+safeText(roomCurrent?.title||"Интерактивная санкция")+'</b><p>Ждём, пока владелец карты откроет событие.</p>';}
+}
 async function loadEpochEvent(card){
  const panel=document.getElementById("epochEventPanel");if(panel)panel.remove();
  if(!isInteractiveEpoch(card))return;
@@ -590,7 +650,7 @@ function renderRoomCurrent(){
  c.querySelector(".tag").textContent=N[k]+" · КАРТА";
  c.querySelector("h1").textContent=roomCurrent.title;
  c.querySelector(".effect").textContent=roomCurrent.effect;
- if(isInteractivePrivilege(roomCurrent))loadPrivilegeEvent(roomCurrent);else if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);else{const p=document.getElementById("epochEventPanel");if(p)p.remove();const q=document.getElementById("privilegeEventPanel");if(q)q.remove();}
+ if(isInteractivePrivilege(roomCurrent))loadPrivilegeEvent(roomCurrent);else if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);else if(isInteractiveSanction(roomCurrent))loadSanctionEvent(roomCurrent);else if(isInteractiveSanction(roomCurrent))loadSanctionEvent(roomCurrent);else{const p=document.getElementById("epochEventPanel");if(p)p.remove();const q=document.getElementById("privilegeEventPanel");if(q)q.remove();const z=document.getElementById("sanctionEventPanel");if(z)z.remove();}
  document.getElementById("addActiveBtn").style.display=roomCurrent.active?"none":"block";
  document.getElementById("restart").style.display="block";
  document.getElementById("restart").textContent="Задание выполнено";
