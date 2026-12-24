@@ -42,18 +42,18 @@ sanc:[
 ["Неудачная оценка","Выбери одно своё предприятие. Если в течение следующего круга кто-то захочет его купить, ты обязан продать его за полную стоимость."],
 ["Конкурентное давление","Игрок с наибольшим количеством предприятий получает от тебя 200 ₽. При равенстве выбери одного из таких игроков."],
 ["Вынужденная пауза","Пропусти следующую возможность купить предприятие. Остальные действия выполняй как обычно."],
-["Чужое решение","До следующего своего хода игрок справа принимает за тебя решение о покупке свободного предприятия, если ты остановился на его клетке. Если он решит, что ты покупаешь предприятие, ты обязан приобрести его по полной стоимости, даже если у тебя недостаточно наличных."],
+["Чужое решение","До следующего своего хода игрок справа принимает за тебя решение о покупке предприятия, на котором ты остановился. Если он решит, что ты покупаешь предприятие, ты обязан приобрести его по полной стоимости, даже если у тебя недостаточно наличных."],
 ["Принудительный торг","Игрок справа может один раз потребовать от тебя продать ему одно предприятие по полной стоимости."],
-["",""],
-["Чужая выгода","Выбери одного игрока. При следующем прохождении тобой клетки старта банк перечисляет ему не только его обычную выплату, но и всю сумму, которую должен был получить ты. Сам ты выплату не получаешь."],
+["Опасный выбор","Выбери одно из трёх последствий: потерять 200 ₽, отдать 100 ₽ выбранному игроку или пропустить следующую возможность купить предприятие."],
+["Чужая выгода","Выбери одного игрока. Когда ты в следующий раз пройдёшь клетку старта, банк перечислит ему твою выплату за прохождение старта вместо тебя. Сам ты выплату не получаешь."],
 ["Принудительный выкуп","Выбери своё предприятие. В течение следующих трёх кругов первый игрок, который остановится на его клетке, может выкупить его у тебя за половину полной стоимости. Ты не можешь отказаться. Если за это время никто не остановится на его клетке, эффект прекращается."],
-["Чёрная полоса","До следующего своего хода каждый денежный доход от других игроков уменьшается на 50 ₽."],
+["Чёрная полоса","До следующего своего хода каждый денежный доход от других игроков уменьшается на 50 ₽, но не может стать меньше 0 ₽."],
 ["Чужая собственность","Заплати игроку с наибольшим количеством предприятий 100 ₽ за каждое своё предприятие, но не более 400 ₽."],
 ["Неудачная инвестиция","Выбери одно своё предприятие. До следующего своего хода оно не приносит тебе дохода."],
 ["Аукцион неудачника","Выставь одно своё предприятие на аукцион среди остальных игроков. Начальная цена — полная стоимость предприятия. Если никто не покупает, оно остаётся у тебя."],
-["Потеря репутации","Следующий игрок, который должен заплатить тебе аренду, вместо этого платит её в банк."],
+["Аукцион наоборот","Выбери одно своё предприятие. Остальные игроки тайно предлагают за него сумму со своих телефонов. Когда все отправят ставки, они одновременно откроются. Ты обязан продать предприятие игроку с наибольшей ставкой; победитель передаёт тебе сумму своей ставки."],
 ["Чужой приоритет","Следующий свободный объект, который ты захочешь купить, сначала предложи игроку справа по стандартной цене. Если он откажется, можешь купить сам."],
-["Непредвиденный поворот","Поменяйся местами на поле с ближайшим впереди тебя игроком. Эффект клетки, на которую попал, выполни."],
+["Плохой договор","Выбери один из трёх закрытых договоров и выполни открывшееся условие: заплати 300 ₽ в банк; заплати выбранному сопернику 200 ₽; или выбери одно своё предприятие — следующий доход от него полностью перечисляется банку."],
 ["Неудачная стратегия","В следующий свой ход вместо движения вперёд передвинься назад на количество клеток, выпавшее на кубике."],
 ["Перераспределение","Выбери одного игрока. Он забирает у тебя один объект на выбор, выплатив тебе 20% его стоимости."],
 ["Долгий расчёт","Выбери игрока. До конца следующего круга он получает 100 ₽ из банка каждый раз, когда ты получаешь арендный доход."],
@@ -389,6 +389,7 @@ async function getState(request, env, code) {
 }
 
 const EVENT_TITLES = new Set(["ЧЁРНЫЙ РЫНОК","Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"]);
+const SANCTION_EVENT_TITLES = new Set(["Опасный выбор","Аукцион наоборот","Плохой договор"]);
 // Все названия предприятий для аукциона хранятся в верхнем регистре.
 const AUCTION_ENTERPRISES = [
   "ТВ КАНАЛ «ПОД ЗВЕЗДАМИ КРЕМЛЯ»",
@@ -448,18 +449,28 @@ async function startEvent(request, env, code, drawId) {
   const player = await playerAuth(request, env);
   if (!player || player.room_code !== code) return fail("Нужно заново войти в комнату.", 401);
   await ensureEventTables(env.DB);
-  const draw = await env.DB.prepare("SELECT category, card_id FROM draws WHERE id = ? AND room_code = ?").bind(drawId, code).first();
-  if (!draw || draw.category !== "epoch") return fail("Карта эпохи не найдена.", 404);
-  const card = DECKS.epoch[draw.card_id];
-  if (!card || !EVENT_TITLES.has(card[0])) return fail("Для этой карты нет интерактивного события.", 400);
-  const roomPlayers = await env.DB.prepare("SELECT id FROM players WHERE room_code = ? ORDER BY joined_at").bind(code).all();
-  if ((roomPlayers.results || []).length < 2) return fail("Для события нужны как минимум два участника.", 409);
-  if (card[0] === "Банковская тайна" && (roomPlayers.results || []).length > 5) return fail("В «Банковской тайне» пять ячеек — участвовать могут не более пяти игроков.", 409);
+  const draw = await env.DB.prepare("SELECT category, card_id, player_id FROM draws WHERE id = ? AND room_code = ?").bind(drawId, code).first();
+  if (!draw || !["epoch","sanc"].includes(draw.category)) return fail("Карта события не найдена.", 404);
+  const isSanction = draw.category === "sanc";
+  const card = DECKS[draw.category]?.[draw.card_id];
+  const allowed = isSanction ? SANCTION_EVENT_TITLES.has(card?.[0]) : EVENT_TITLES.has(card?.[0]);
+  if (!card || !allowed) return fail("Для этой карты нет интерактивного события.", 400);
+  if (isSanction && draw.player_id !== player.id) return fail("Запустить событие может только получатель этой санкции.", 403);
+  const roomPlayers = (await env.DB.prepare("SELECT id, name FROM players WHERE room_code = ? ORDER BY joined_at").bind(code).all()).results || [];
+  if (roomPlayers.length < 2) return fail("Для события нужны как минимум два участника.", 409);
+  if (!isSanction && card[0] === "Банковская тайна" && roomPlayers.length > 5) return fail("В «Банковской тайне» пять ячеек — участвовать могут не более пяти игроков.", 409);
   const eventType = card[0] === "ЧЁРНЫЙ РЫНОК" ? "Закрытый аукцион" : card[0];
   let payload = card[0] === "Банковская тайна" ? { cells: shuffledMystery() } : {};
   if (eventType === "Закрытый аукцион") {
     if (!await hostAuth(request, env, code)) return fail("Закрытый аукцион запускает организатор.", 403);
-    payload = { enterprise: shuffle(AUCTION_ENTERPRISES)[0], round: 1, eligible: (roomPlayers.results||[]).map(p=>p.id) };
+    payload = { enterprise: shuffle(AUCTION_ENTERPRISES)[0], round: 1, eligible: roomPlayers.map(p=>p.id) };
+  } else if (isSanction && eventType === "Аукцион наоборот") {
+    const data = await body(request);
+    const enterprise = String(data?.enterprise || "").trim();
+    if (!enterprise) return fail("Введи название своего предприятия.");
+    payload = { enterprise, ownerId:draw.player_id, ownerName:roomPlayers.find(p=>p.id===draw.player_id)?.name || "Владелец карты", round:1, eligible:roomPlayers.filter(p=>p.id!==draw.player_id).map(p=>p.id) };
+  } else if (isSanction) {
+    payload = { ownerId:draw.player_id, ownerName:roomPlayers.find(p=>p.id===draw.player_id)?.name || "Владелец карты", eligible:[draw.player_id] };
   }
   payload = JSON.stringify(payload);
   await env.DB.prepare("INSERT OR IGNORE INTO room_events (room_code, draw_id, event_type, status, payload, created_at) VALUES (?, ?, ?, 'open', ?, ?)")
@@ -486,7 +497,7 @@ async function getEvent(request, env, code, drawId) {
   return json({
     id:event.id, drawId:Number(drawId), type:event.event_type, status:event.status,
     players:players.results||[], submitted:activeEntries.length, total:eligibleIds.length,
-    eligibleIds, enterprise:payload.enterprise||null, round:payload.round||1,
+    eligibleIds, enterprise:payload.enterprise||null, ownerId:payload.ownerId||null, ownerName:payload.ownerName||null, round:payload.round||1,
     mySubmission:mine ? JSON.parse(mine.payload) : null,
     takenCells, results, entries:revealed ? submittedNames : []
   });
@@ -508,10 +519,19 @@ async function submitEvent(request, env, code, drawId) {
   const eventPayload = JSON.parse(event.payload || "{}");
   const eligibleIds = eventPayload.eligible || players.map(p=>p.id);
   if (!eligibleIds.includes(player.id)) return fail("Этот раунд закрытого аукциона проводится только среди участников с одинаковой наибольшей ставкой.", 403);
-  if (event.event_type === "Закрытый аукцион") {
+  if (event.event_type === "Закрытый аукцион" || event.event_type === "Аукцион наоборот") {
     const bid = Number(data.bid);
     if (!Number.isFinite(bid) || bid < 1) return fail("Укажи ставку не меньше 1 ₽.");
     value = { bid: Math.floor(bid) };
+  } else if (event.event_type === "Опасный выбор") {
+    if (!["lose200","pay100","skipPurchase"].includes(data.choice)) return fail("Выбери одно из трёх последствий.");
+    if (data.choice === "pay100" && !others.some(p=>p.id===data.targetId)) return fail("Выбери другого игрока.");
+    value = { choice:data.choice, targetId:data.targetId||null };
+  } else if (event.event_type === "Плохой договор") {
+    if (!["bank300","pay200","lostIncome"].includes(data.choice)) return fail("Выбери один из трёх договоров.");
+    if (data.choice === "pay200" && !others.some(p=>p.id===data.targetId)) return fail("Выбери соперника для выплаты.");
+    if (data.choice === "lostIncome" && !String(data.enterprise||"").trim()) return fail("Укажи своё предприятие.");
+    value = { choice:data.choice, targetId:data.targetId||null, enterprise:String(data.enterprise||"").trim() };
   } else if (event.event_type === "Тайное голосование" || event.event_type === "Тайный союз" || event.event_type === "Экономический рейтинг") {
     if (!others.some(p => p.id === data.targetId)) return fail("Выбери другого участника. За себя голосовать нельзя.");
     value = { targetId:data.targetId };
@@ -540,7 +560,7 @@ async function submitEvent(request, env, code, drawId) {
   if (activeAll.length === eligibleIds.length) {
     const parsed = activeAll.map(x => ({ playerId:x.player_id, name:players.find(p=>p.id===x.player_id)?.name || "Игрок", value:JSON.parse(x.payload) }));
     let results = {};
-    if (event.event_type === "Закрытый аукцион") {
+    if (event.event_type === "Закрытый аукцион" || event.event_type === "Аукцион наоборот") {
       const highest = Math.max(...parsed.map(x=>x.value.bid));
       const tied = parsed.filter(x=>x.value.bid===highest);
       if (tied.length > 1) {
@@ -549,7 +569,15 @@ async function submitEvent(request, env, code, drawId) {
         await env.DB.prepare("UPDATE room_events SET payload=?, status='open', results=NULL WHERE id=?").bind(JSON.stringify(nextPayload),event.id).run();
         return json({ ok:true, submitted:true, revealed:false, tie:true, nextRound:nextPayload.round });
       }
-      results = { enterprise:eventPayload.enterprise, winnerId:tied[0].playerId, winnerName:tied[0].name, bid:highest, round:eventPayload.round||1, payment:"Вся выигравшая ставка перечисляется в банк." };
+      results = event.event_type === "Аукцион наоборот"
+        ? { enterprise:eventPayload.enterprise, ownerId:eventPayload.ownerId, ownerName:eventPayload.ownerName, winnerId:tied[0].playerId, winnerName:tied[0].name, bid:highest, round:eventPayload.round||1, payment:"Победитель передаёт владельцу предприятия сумму своей ставки. Передачу предприятия и оплату участники выполняют самостоятельно." }
+        : { enterprise:eventPayload.enterprise, winnerId:tied[0].playerId, winnerName:tied[0].name, bid:highest, round:eventPayload.round||1, payment:"Вся выигравшая ставка перечисляется в банк." };
+    } else if (event.event_type === "Опасный выбор") {
+      const x=parsed[0], labels={lose200:"Потерять 200 ₽",pay100:"Отдать 100 ₽ игроку",skipPurchase:"Пропустить следующую возможность купить предприятие"};
+      results={ownerId:x.playerId,ownerName:x.name,choice:x.value.choice,targetId:x.value.targetId,targetName:players.find(p=>p.id===x.value.targetId)?.name||null,description:labels[x.value.choice]};
+    } else if (event.event_type === "Плохой договор") {
+      const x=parsed[0], labels={bank300:"Заплатить 300 ₽ в банк",pay200:"Заплатить выбранному сопернику 200 ₽",lostIncome:"Следующий доход от выбранного предприятия полностью перечислить банку"};
+      results={ownerId:x.playerId,ownerName:x.name,choice:x.value.choice,targetId:x.value.targetId,targetName:players.find(p=>p.id===x.value.targetId)?.name||null,enterprise:x.value.enterprise||null,description:labels[x.value.choice]};
     } else if (event.event_type === "Тайное голосование") {
       const counts = {}; parsed.forEach(x => counts[x.value.targetId] = (counts[x.value.targetId]||0)+1);
       const max = Math.max(...Object.values(counts));
