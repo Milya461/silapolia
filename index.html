@@ -60,14 +60,16 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 
 /* Интерактивные конверты и колесо экономики */
-.envelope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
-.envelope{position:relative;min-height:105px;border:3px solid #080808;background:#fff9df;box-shadow:4px 4px 0 #080808;padding:30px 5px 9px;font-size:11px;font-weight:900;letter-spacing:.04em;overflow:hidden}
-.envelope:before{content:"";position:absolute;left:50%;top:9px;width:0;height:0;transform:translateX(-50%);border-left:37px solid transparent;border-right:37px solid transparent;border-top:32px solid #f47ba5;filter:drop-shadow(0 2px 0 #080808)}
-.envelope:after{content:"✉";position:absolute;top:31px;left:50%;transform:translateX(-50%);font-size:23px;color:#080808}
-.envelope.selected{background:#08b6cc;transform:translate(2px,2px);box-shadow:2px 2px 0 #080808}
-.envelope.taken{opacity:.35;filter:grayscale(1);box-shadow:none;cursor:not-allowed}
+.envelope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.envelope{position:relative;min-height:112px;border:3px solid #080808;border-radius:0;background:#f47ba5;box-shadow:5px 5px 0 #080808;padding:0;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.envelope:nth-child(2){background:#f59a00}.envelope:nth-child(3){background:#08b6cc}.envelope:nth-child(4){background:#fff}.envelope:nth-child(5){background:#f47ba5}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 49.2%,#080808 49.5%,#080808 50.5%,transparent 50.8%),linear-gradient(225deg,transparent 49.2%,#080808 49.5%,#080808 50.5%,transparent 50.8%);opacity:.9;pointer-events:none}
+.envelope:after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:40px solid transparent;border-right:40px solid transparent;border-top:42px solid #fff9df;filter:drop-shadow(0 3px 0 #080808)}
+.envelope span{position:absolute;z-index:1;left:50%;top:57%;transform:translate(-50%,-50%);font-size:27px;font-weight:900;color:#080808;text-shadow:1px 1px 0 #fff9df}
+.envelope.selected{outline:4px solid #08b6cc;outline-offset:3px;transform:translate(3px,3px);box-shadow:2px 2px 0 #080808}
+.envelope.taken{opacity:.3;filter:grayscale(1);box-shadow:none;cursor:not-allowed}
 .wheelStage{position:relative;width:min(78vw,310px);margin:22px auto 18px;padding-top:12px}
-.wheelPointer{position:absolute;z-index:2;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:0;border-bottom:32px solid #080808;filter:drop-shadow(0 2px 0 #f59a00)}
+.wheelPointer{position:absolute;z-index:2;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:32px solid #080808;border-bottom:0;filter:drop-shadow(0 2px 0 #f59a00)}
 .economyWheel{position:relative;width:100%;aspect-ratio:1;border:5px solid #080808;border-radius:50%;background:conic-gradient(from -30deg,#f47ba5 0 60deg,#f59a00 60deg 120deg,#08b6cc 120deg 180deg,#fff 180deg 240deg,#f47ba5 240deg 300deg,#f59a00 300deg 360deg);box-shadow:6px 6px 0 #080808;transition:transform 4.8s cubic-bezier(.12,.72,.08,1)}
 .economyWheel:after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border:4px solid #080808;border-radius:50%;background:#fff}
 .economyWheel span{position:absolute;left:50%;top:50%;font-weight:900;font-size:clamp(12px,3.5vw,16px);white-space:nowrap;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-105px) rotate(calc(0deg - var(--a)))}
@@ -429,7 +431,13 @@ async function loadEpochEvent(card){
  const host=document.getElementById("card");
  const wrap=document.createElement("div");wrap.id="epochEventPanel";wrap.className="done";wrap.innerHTML='<b>Интерактивное событие</b><p>Подключаем участников…</p>';
  host.appendChild(wrap);
- if(card.title==="ЧЁРНЫЙ РЫНОК"){await refreshEpochEvent(card.id);return;}
+ if(card.title==="ЧЁРНЫЙ РЫНОК"){
+  if(roomSession?.hostToken){
+   try{await api("/api/"+roomSession.code+"/events/"+card.id+"/start","POST",{},true);await refreshEpochEvent(card.id);}
+   catch(e){wrap.innerHTML='<b>Не удалось открыть аукцион</b><p>'+safeText(e.message)+'</p>';}
+  }else await refreshEpochEvent(card.id);
+  return;
+ }
  try{
   await api("/api/"+roomSession.code+"/events/"+card.id+"/start","POST",{});
   await refreshEpochEvent(card.id);
@@ -473,7 +481,7 @@ async function refreshEpochEvent(drawId){
    controls='<label>Твой выбор</label><select id="eventTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select>';
   }else if(ev.type==="Банковская тайна"){
    const taken=ev.takenCells||[];
-   controls='<label>Выбери один из пяти закрытых конвертов</label><div class="envelope-grid">'+[1,2,3,4,5].map(n=>'<button type="button" class="envelope '+(taken.includes(n)?"taken":"")+'" data-envelope="'+n+'" '+(taken.includes(n)?"disabled":"")+'><span>КОНВЕРТ '+String(n).padStart(2,"0")+'</span></button>').join("")+'</div><input id="eventCell" type="hidden"><p class="muted" id="envelopeChoice">Выбери конверт. Его содержимое пока скрыто.</p>';
+   controls='<label>Выбери один из пяти закрытых конвертов</label><div class="envelope-grid">'+[1,2,3,4,5].map(n=>'<button type="button" class="envelope '+(taken.includes(n)?"taken":"")+'" data-envelope="'+n+'" '+(taken.includes(n)?"disabled":"")+'><span>'+["●","▲","■","✦","◆"][n-1]+'</span></button>').join("")+'</div><input id="eventCell" type="hidden"><p class="muted" id="envelopeChoice">Выбери конверт. Его содержимое пока скрыто.</p>';
   }else if(ev.type==="Тайный рейтинг"){
    controls='<p>Распредели всех остальных участников по местам. Первое место — 2 балла, второе — 1, остальные — 0.</p>'+others.map((p,i)=>'<label>Место '+(i+1)+'</label><select class="eventRank" data-rank="'+i+'"><option value="">Выбери игрока</option>'+others.map(q=>'<option value="'+q.id+'">'+safeText(q.name)+'</option>').join("")+'</select>').join("");
   }else if(ev.type==="Колесо экономики"){
