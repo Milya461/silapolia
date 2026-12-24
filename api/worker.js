@@ -513,7 +513,7 @@ async function submitEvent(request, env, code, drawId) {
     value = { targetId:data.targetId };
   } else if (event.event_type === "Банковская тайна") {
     const cell = Number(data.cell);
-    if (!Number.isInteger(cell) || cell < 1 || cell > 5) return fail("Выбери ячейку от 1 до 5.");
+    if (!Number.isInteger(cell) || cell < 1 || cell > 5) return fail("Выбери конверт от 1 до 5.");
     value = { cell };
   } else if (event.event_type === "Колесо экономики") {
     value = { amount: [500,300,100,-100,-300,-500][crypto.getRandomValues(new Uint32Array(1))[0] % 6] };
