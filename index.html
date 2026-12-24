@@ -494,6 +494,9 @@ async function refreshEpochEvent(drawId){
     await refreshEpochEvent(drawId);
    }catch(e){alert(e.message);btn.disabled=false}
   };
+  if(ev.type==="Колесо экономики"){
+   const wheel=document.getElementById("economyWheel");if(wheel){wheel.style.cursor="pointer";wheel.setAttribute("role","button");wheel.setAttribute("aria-label","Крутить колесо");wheel.onclick=()=>document.getElementById("submitEpochEvent").click();}
+  }
  }catch(e){
   if(roomCurrent?.title==="ЧЁРНЫЙ РЫНОК"){
    panel.innerHTML='<b>Закрытый аукцион</b><p>Ожидаем, когда организатор откроет событие. Предприятие будет выбрано случайно из общего списка.</p>';
