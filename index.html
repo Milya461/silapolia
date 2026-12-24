@@ -247,7 +247,8 @@ if(!gameData.order)gameData.order={};
 let vipOwner="";
 function persistGame(){localStorage.setItem(GAME_KEY,JSON.stringify(gameData))}
 function shuffleList(a){let x=a.slice();for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
-Object.keys(D).forEach(key=>{if(!Array.isArray(gameData.order[key])||gameData.order[key].length!==D[key].length)gameData.order[key]=D[key].map((_,i)=>i)});
+const validDeckIndexes=key=>D[key].map((card,i)=>card&&card[0]&&!(key==="epoch"&&(i===8||i===11))?i:-1).filter(i=>i>=0);
+Object.keys(D).forEach(key=>{const valid=validDeckIndexes(key);if(!Array.isArray(gameData.order[key])||gameData.order[key].length!==valid.length||gameData.order[key].some(i=>!valid.includes(i)))gameData.order[key]=valid;});
 function currentCard(){let i=pos[k]||0;return i<D[k].length?D[k][gameData.order[k][i]]:null}
 function safeText(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function renderPlayers(){
@@ -291,10 +292,10 @@ document.getElementById("restart").onclick=()=>{if(!currentCard())return;queueNe
 document.getElementById("hideVipBtn").onclick=()=>{vipHidden=!vipHidden;draw()};
 document.getElementById("resetall").onclick=()=>{if(confirm("Сбросить прогресс всех колод? Игроки и активные карты останутся.")){pos={};pending={};save();draw();alert("Прогресс колод сброшен.")}};
 function draw(){
- const i=pos[k]||0,done=i>=D[k].length;
+ const order=gameData.order[k]||validDeckIndexes(k),i=pos[k]||0,done=i>=order.length;
  document.getElementById("name").textContent=N[k];
- document.getElementById("count").textContent=done?"ГОТОВО":(i+1)+" / "+D[k].length;
- document.getElementById("progress").style.width=Math.min(100,i/D[k].length*100)+"%";
+ document.getElementById("count").textContent=done?"ГОТОВО":(i+1)+" / "+order.length;
+ document.getElementById("progress").style.width=Math.min(100,i/order.length*100)+"%";
  const c=document.getElementById("card"),n=document.getElementById("next"),active=document.getElementById("addActiveBtn"),complete=document.getElementById("restart"),hideVip=document.getElementById("hideVipBtn");
  if(done){c.innerHTML='<div class="done"><b>Колода пройдена!</b>Все карточки открыты.</div>';n.disabled=true;n.textContent="Колода завершена";active.style.display="none";complete.style.display="none";hideVip.style.display="none";return}
  n.disabled=!!pending[k];n.textContent=pending[k]?"Выбрано — открой категорию заново":"Следующее задание →";active.style.display=pending[k]?"none":"block";complete.style.display=pending[k]?"none":"block";hideVip.style.display=k==="vip"?"block":"none";hideVip.textContent=vipHidden?"Показать карту":"Скрыть карту";
