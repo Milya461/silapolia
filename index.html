@@ -420,7 +420,7 @@ async function loadEpochEvent(card){
  }catch(e){wrap.innerHTML='<b>Событие недоступно</b><p>'+safeText(e.message)+'</p>'}
 }
 async function refreshEpochEvent(drawId){
- const panel=document.getElementById("epochEventPanel");if(!panel)return;
+ const panel=document.getElementById("epochEventPanel");if(!panel||panel.querySelector("#auctionEnterprises"))return;
  try{
   const ev=await api("/api/"+roomSession.code+"/events/"+drawId+"/state");
   const names=Object.fromEntries(ev.players.map(p=>[p.id,p.name]));
@@ -461,7 +461,7 @@ async function refreshEpochEvent(drawId){
   if(roomCurrent?.title==="ЧЁРНЫЙ РЫНОК"){
    if(roomSession?.hostToken){
     panel.innerHTML='<b>Закрытый аукцион</b><p>Введи через запятую названия всех предприятий на игровом поле. Приложение случайно выберет одно для аукциона.</p><textarea id="auctionEnterprises" rows="3" placeholder="Предприятие 1, Предприятие 2, Предприятие 3"></textarea><button id="startClosedAuction" class="next" style="width:100%;margin-top:12px">Начать закрытый аукцион</button>';
-    document.getElementById("startClosedAuction").onclick=async()=>{const btn=document.getElementById("startClosedAuction");btn.disabled=true;try{const enterprises=document.getElementById("auctionEnterprises").value.split(",").map(x=>x.trim()).filter(Boolean);await api("/api/"+roomSession.code+"/events/"+drawId+"/start","POST",{enterprises},true);await refreshEpochEvent(drawId)}catch(err){alert(err.message);btn.disabled=false}};
+    document.getElementById("startClosedAuction").onclick=async()=>{const btn=document.getElementById("startClosedAuction");btn.disabled=true;panel.innerHTML="<b>Запускаем закрытый аукцион…</b>";try{const enterprises=document.getElementById("auctionEnterprises").value.split(",").map(x=>x.trim()).filter(Boolean);await api("/api/"+roomSession.code+"/events/"+drawId+"/start","POST",{enterprises},true);await refreshEpochEvent(drawId)}catch(err){alert(err.message);btn.disabled=false}};
    }else panel.innerHTML='<b>Закрытый аукцион</b><p>Ожидаем, когда организатор запустит аукцион.</p>';
   }else panel.innerHTML='<b>Ошибка события</b><p>'+safeText(e.message)+'</p>';
  }
