@@ -428,12 +428,14 @@ async function refreshEpochEvent(drawId){
   if(ev.status==="revealed"){renderEpochEventResult(panel,ev,names);return}
   if(ev.type==="Закрытый аукцион"){
    if(ev.mySubmission){panel.innerHTML='<b>Ставка принята · раунд '+ev.round+'</b><p>Ждём остальных участников раунда: '+ev.submitted+' из '+ev.total+'. Твоя ставка скрыта.</p>';return;}
+   if(panel.querySelector("#submitEpochEvent")){const wait=panel.querySelector(".muted");if(wait)wait.textContent="Подтвердили: "+ev.submitted+" из "+ev.total;return;}
    if(!ev.eligibleIds.includes(roomSession.playerId)){panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Предприятие: '+safeText(ev.enterprise)+'. В этом раунде участвуют только игроки, разделившие наибольшую ставку предыдущего раунда.</p>';return;}
    panel.innerHTML='<b>Закрытый аукцион · раунд '+ev.round+'</b><p>Предприятие: <strong>'+safeText(ev.enterprise)+'</strong></p><p>Введи свою ставку. Другие игроки её не увидят. Если наибольшая ставка окажется одинаковой у нескольких участников, между ними пройдёт повторный раунд.</p><label>Твоя ставка, ₽</label><input id="eventBid" type="number" min="1" step="1" placeholder="Например, 500"><button id="submitEpochEvent" class="next" style="width:100%;margin-top:12px">Подтвердить ставку</button><p class="muted">Подтвердили: '+ev.submitted+' из '+ev.total+'</p>';
    document.getElementById("submitEpochEvent").onclick=async()=>{const btn=document.getElementById("submitEpochEvent");btn.disabled=true;try{const bid=Number(document.getElementById("eventBid").value);await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",{bid});await refreshEpochEvent(drawId)}catch(e){alert(e.message);btn.disabled=false}};
    return;
   }
   if(ev.mySubmission){panel.innerHTML='<b>Ответ принят</b><p>Ждём остальных участников: '+ev.submitted+' из '+ev.total+'. Твой выбор скрыт до общего раскрытия.</p>';return}
+  if(panel.querySelector("#submitEpochEvent")){const wait=panel.querySelector("#eventWait");if(wait)wait.textContent="Ответили: "+ev.submitted+" из "+ev.total;return}
   const others=ev.players.filter(p=>p.id!==roomSession.playerId);
   let controls="";
   if(["Тайное голосование","Тайный союз","Экономический рейтинг"].includes(ev.type)){
