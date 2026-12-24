@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "api/worker.js"
+      - "index.html"
       - ".github/workflows/deploy-silapolia-ap.yml"
 
 jobs:
@@ -38,6 +39,26 @@ jobs:
           EOF
 
       - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Prepare frontend assets
+        run: |
+          mkdir -p public
+          cp index.html public/index.html
+          cat > wrangler.toml <<'EOF'
+          name = "silapolia"
+          compatibility_date = "2026-12-24"
+
+          [assets]
+          directory = "./public"
+          not_found_handling = "single-page-application"
+          EOF
+
+      - name: Deploy frontend
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
