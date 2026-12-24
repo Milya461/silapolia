@@ -501,6 +501,7 @@ async function refreshEpochEvent(drawId){
  }
 }
 function renderEpochEventResult(panel,ev,names){
+ if(panel.dataset.eventResult==="revealed")return;panel.dataset.eventResult="revealed";
  const entries=ev.entries||[],r=ev.results||{};let html='<b>Результаты события · '+safeText(ev.type)+'</b>';
  if(ev.type==="Закрытый аукцион")html+='<p>Предприятие: <strong>'+safeText(r.enterprise)+'</strong><br>Победитель: <strong>'+safeText(r.winnerName)+'</strong><br>Ставка: '+r.bid+' ₽</p><p>Вся выигравшая ставка перечисляется в банк.</p>';
  if(ev.type==="Тайное голосование")html+='<p>'+r.winners.map(id=>safeText(names[id])+' получает 400 ₽').join("<br>")+'</p><p class="muted">Голоса раскрыты всем участникам.</p>';
