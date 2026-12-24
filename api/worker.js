@@ -346,6 +346,127 @@ async function getState(request, env, code) {
     sharedCards
   });
 }
+
+const EVENT_TITLES = new Set(["Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"]);
+async function ensureEventTables(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS room_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    room_code TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
+    draw_id INTEGER NOT NULL UNIQUE,
+    event_type TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    payload TEXT NOT NULL DEFAULT '{}',
+    results TEXT,
+    created_at INTEGER NOT NULL
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS room_event_entries (
+    event_id INTEGER NOT NULL REFERENCES room_events(id) ON DELETE CASCADE,
+    player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    payload TEXT NOT NULL,
+    submitted_at INTEGER NOT NULL,
+    PRIMARY KEY (event_id, player_id)
+  )`).run();
+}
+function shuffledMystery() {
+  const values = [100, 200, 300, -100, -200];
+  return shuffle(values).map((amount, i) => ({ cell: i + 1, amount }));
+}
+async function startEvent(request, env, code, drawId) {
+  const player = await playerAuth(request, env);
+  if (!player || player.room_code !== code) return fail("Нужно заново войти в комнату.", 401);
+  await ensureEventTables(env.DB);
+  const draw = await env.DB.prepare("SELECT category, card_id FROM draws WHERE id = ? AND room_code = ?").bind(drawId, code).first();
+  if (!draw || draw.category !== "epoch") return fail("Карта эпохи не найдена.", 404);
+  const card = DECKS.epoch[draw.card_id];
+  if (!card || !EVENT_TITLES.has(card[0])) return fail("Для этой карты нет интерактивного события.", 400);
+  const roomPlayers = await env.DB.prepare("SELECT id FROM players WHERE room_code = ? ORDER BY joined_at").bind(code).all();
+  if (card[0] === "Банковская тайна" && (roomPlayers.results || []).length > 5) return fail("В «Банковской тайне» пять ячеек — участвовать могут не более пяти игроков.", 409);
+  const payload = card[0] === "Банковская тайна" ? JSON.stringify({ cells: shuffledMystery() }) : "{}";
+  await env.DB.prepare("INSERT OR IGNORE INTO room_events (room_code, draw_id, event_type, status, payload, created_at) VALUES (?, ?, ?, 'open', ?, ?)")
+    .bind(code, drawId, card[0], payload, Date.now()).run();
+  const event = await env.DB.prepare("SELECT id FROM room_events WHERE draw_id = ? AND room_code = ?").bind(drawId, code).first();
+  return json({ ok: true, eventId: event.id });
+}
+async function getEvent(request, env, code, drawId) {
+  const player = await playerAuth(request, env);
+  if (!player || player.room_code !== code) return fail("Нужно заново войти в комнату.", 401);
+  await ensureEventTables(env.DB);
+  const event = await env.DB.prepare("SELECT * FROM room_events WHERE draw_id = ? AND room_code = ?").bind(drawId, code).first();
+  if (!event) return fail("Событие ещё не начато.", 404);
+  const players = await env.DB.prepare("SELECT id, name FROM players WHERE room_code = ? ORDER BY joined_at").bind(code).all();
+  const entries = await env.DB.prepare("SELECT player_id, payload FROM room_event_entries WHERE event_id = ?").bind(event.id).all();
+  const mine = (entries.results || []).find(x => x.player_id === player.id);
+  const revealed = event.status === "revealed";
+  const results = revealed ? JSON.parse(event.results || "{}") : null;
+  const submittedNames = revealed ? (entries.results || []).map(x => ({ playerId:x.player_id, name:(players.results||[]).find(p=>p.id===x.player_id)?.name || "Игрок", value:JSON.parse(x.payload) })) : [];
+  return json({
+    id:event.id, drawId:Number(drawId), type:event.event_type, status:event.status,
+    players:players.results||[], submitted:(entries.results||[]).length, total:(players.results||[]).length,
+    mySubmission:mine ? JSON.parse(mine.payload) : null,
+    results, entries:revealed ? submittedNames : []
+  });
+}
+async function submitEvent(request, env, code, drawId) {
+  const player = await playerAuth(request, env);
+  if (!player || player.room_code !== code) return fail("Нужно заново войти в комнату.", 401);
+  await ensureEventTables(env.DB);
+  const event = await env.DB.prepare("SELECT * FROM room_events WHERE draw_id = ? AND room_code = ?").bind(drawId, code).first();
+  if (!event) return fail("Событие ещё не начато.", 404);
+  if (event.status === "revealed") return fail("Результаты уже открыты.", 409);
+  const data = await body(request);
+  if (!data) return fail("Не удалось прочитать ответ.");
+  const players = (await env.DB.prepare("SELECT id, name FROM players WHERE room_code = ? ORDER BY joined_at").bind(code).all()).results || [];
+  const existing = await env.DB.prepare("SELECT player_id FROM room_event_entries WHERE event_id = ? AND player_id = ?").bind(event.id, player.id).first();
+  if (existing) return fail("Ты уже отправил свой ответ.", 409);
+  let value = {};
+  const others = players.filter(p => p.id !== player.id);
+  if (event.event_type === "Тайное голосование" || event.event_type === "Тайный союз" || event.event_type === "Экономический рейтинг") {
+    if (!others.some(p => p.id === data.targetId)) return fail("Выбери другого участника. За себя голосовать нельзя.");
+    value = { targetId:data.targetId };
+  } else if (event.event_type === "Банковская тайна") {
+    const cell = Number(data.cell);
+    if (!Number.isInteger(cell) || cell < 1 || cell > 5) return fail("Выбери ячейку от 1 до 5.");
+    const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM room_event_entries WHERE event_id = ? AND json_extract(payload, '$.cell') = ?").bind(event.id, cell).first();
+    if (used && used.n) return fail("Эту ячейку уже выбрал другой участник.");
+    value = { cell };
+  } else if (event.event_type === "Колесо экономики") {
+    value = { amount: [500,300,100,-100,-300,-500][crypto.getRandomValues(new Uint32Array(1))[0] % 6] };
+  } else if (event.event_type === "Тайный рейтинг") {
+    const order = Array.isArray(data.order) ? data.order : [];
+    if (order.length !== others.length || new Set(order).size !== others.length || others.some(p => !order.includes(p.id))) return fail("Распредели всех остальных участников по местам.");
+    value = { order };
+  } else return fail("Неизвестный тип события.");
+  await env.DB.prepare("INSERT INTO room_event_entries (event_id, player_id, payload, submitted_at) VALUES (?, ?, ?, ?)")
+    .bind(event.id, player.id, JSON.stringify(value), Date.now()).run();
+  const all = (await env.DB.prepare("SELECT player_id, payload FROM room_event_entries WHERE event_id = ?").bind(event.id).all()).results || [];
+  if (all.length === players.length) {
+    const parsed = all.map(x => ({ playerId:x.player_id, name:players.find(p=>p.id===x.player_id)?.name || "Игрок", value:JSON.parse(x.payload) }));
+    let results = {};
+    if (event.event_type === "Тайное голосование") {
+      const counts = {}; parsed.forEach(x => counts[x.value.targetId] = (counts[x.value.targetId]||0)+1);
+      const max = Math.max(...Object.values(counts));
+      results = { winners:players.filter(p=>counts[p.id]===max).map(p=>p.id), reward:400, counts };
+    } else if (event.event_type === "Тайный союз") {
+      const choices = Object.fromEntries(parsed.map(x=>[x.playerId,x.value.targetId]));
+      results = { pairs:parsed.filter(x=>x.playerId < x.value.targetId && choices[x.value.targetId]===x.playerId).map(x=>[x.playerId,x.value.targetId]), reward:250 };
+    } else if (event.event_type === "Банковская тайна") {
+      const cells = JSON.parse(event.payload).cells;
+      results = { outcomes:parsed.map(x=>({playerId:x.playerId,cell:x.value.cell,amount:cells.find(c=>c.cell===x.value.cell)?.amount||0})) };
+    } else if (event.event_type === "Экономический рейтинг") {
+      results = { note:"Сверьте наличные всех участников за игровым столом. Прогнозы раскрыты; каждый верный прогноз приносит 400 ₽, каждый неверный стоит 100 ₽.", reward:400, penalty:100 };
+    } else if (event.event_type === "Колесо экономики") {
+      results = { outcomes:parsed.map(x=>({playerId:x.playerId,amount:x.value.amount})) };
+    } else if (event.event_type === "Тайный рейтинг") {
+      const scores = Object.fromEntries(players.map(p=>[p.id,0]));
+      parsed.forEach(x=>{ if(x.value.order[0])scores[x.value.order[0]]+=2; if(x.value.order[1])scores[x.value.order[1]]+=1; });
+      const vals=Object.values(scores), hi=Math.max(...vals), lo=Math.min(...vals);
+      results = { scores, winners:players.filter(p=>scores[p.id]===hi).map(p=>p.id), losers:players.filter(p=>scores[p.id]===lo).map(p=>p.id), reward:500, penalty:200 };
+    }
+    await env.DB.prepare("UPDATE room_events SET status='revealed', results=? WHERE id=?").bind(JSON.stringify(results),event.id).run();
+  }
+  return json({ ok:true, submitted:true, revealed:all.length===players.length });
+}
+
 async function selfTest(request, env, code) {
   if (!await hostAuth(request, env, code)) return fail("Только организатор может запустить проверку.", 403);
   let testCode = null;
@@ -487,6 +608,10 @@ export default {
       if (request.method === "POST" && parts[2] === "self-test") return await selfTest(request, env, code);
       if (request.method === "POST" && parts[2] === "start") return await startGame(request, env, code);
       if (request.method === "POST" && parts[2] === "end") return await endGame(request, env, code);
+
+      if (parts[2] === "events" && parts[3] && parts[4] === "start" && request.method === "POST") return await startEvent(request, env, code, Number(parts[3]));
+      if (parts[2] === "events" && parts[3] && parts[4] === "state" && request.method === "GET") return await getEvent(request, env, code, Number(parts[3]));
+      if (parts[2] === "events" && parts[3] && parts[4] === "submit" && request.method === "POST") return await submitEvent(request, env, code, Number(parts[3]));
       if (request.method === "GET" && parts[2] === "state") return await getState(request, env, code);
       if (request.method === "POST" && parts[2] === "draw") return await drawCard(request, env, code);
       if (request.method === "POST" && parts[2] === "cards" && parts[3] && parts[4] === "status") {
