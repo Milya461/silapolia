@@ -196,7 +196,44 @@ vip:[
 ["СЕРЫЙ МИЛЛИОНЕР","Один раз за игру потребовать от любого игрока 20% его наличных, но не более 500 ₽.\nОдин раз за игру получить 500 ₽ из банка, если у тебя меньше наличных, чем у любого другого игрока."],
 ["МАСТЕР ВЛИЯНИЯ","Один раз выбрать игрока, который передаст тебе все деньги, полученные от банка при следующем доходе.\nОдин раз заставить любого игрока отказаться от покупки предприятия."]
 ]
-},N={priv:"ПРИВИЛЕГИИ",sanc:"САНКЦИИ",epoch:"ЭПОХА",vip:"ОЧЕНЬ ВАЖНАЯ ПЕРСОНА"};let pos={};try{pos=JSON.parse(localStorage.silaPos||"{}")}catch(e){}
+},N={priv:"ПРИВИЛЕГИИ",sanc:"САНКЦИИ",epoch:"ЭПОХА",vip:"ОЧЕНЬ ВАЖНАЯ ПЕРСОНА"};
+// Интерактивные эпохи: две прежние эпохи удалены, остальные сохранены.
+D.epoch = D.epoch.filter((c,i)=>i!==8 && i!==11 && c[0]);
+function setEpochLines(title, lines){const c=D.epoch.find(x=>x[0]===title);if(c)c[1]=lines.join("\n");}
+setEpochLines("ЭПОХА БОЛЬШИХ СДЕЛОК",[
+"Все игроки могут продавать свои предприятия банку за 75% их стоимости.",
+"При покупке предприятия у другого игрока покупатель один раз за эпоху может разделить оплату: 80% стоимости передать продавцу, а 20% перечислить банку.",
+"При продаже предприятия другому игроку продавец получает от банка дополнительную выплату 150 ₽ за каждую такую продажу."
+]);
+setEpochLines("ЧЁРНЫЙ РЫНОК",[
+"Каждый игрок может покупать свободные предприятия, объекты и сети у банка со скидкой 30%.",
+"Продажа предприятий, объектов и сетей банку запрещена.",
+"Банк выбирает любое предприятие и выставляет его на закрытый аукцион. Каждый игрок предлагает свою ставку, не показывая её остальным. Предприятие получает участник с наибольшей ставкой. При равенстве проводится повторный выбор между претендентами. Выигравшая ставка полностью перечисляется в банк."
+]);
+setEpochLines("ЭПОХА МОНОПОЛИЙ",[
+"Игрок с наибольшим количеством предприятий получает 200 ₽ из банка в начале каждого круга.",
+"Если несколько игроков имеют одинаковое наибольшее количество предприятий, выплату получают все.",
+"Если игрок владеет пятью и более предприятиями, при получении арендной платы за любое из них он дополнительно получает из банка 50 ₽."
+]);
+setEpochLines("ИНФЛЯЦИОННЫЙ ШОК",[
+"Все покупки предприятий, объектов и сетей дорожают на 50%.",
+"Все арендные платежи увеличиваются на 25%.",
+"Каждый игрок бросает кубик. Игрок с наибольшим результатом получает от банка 500 ₽, игрок с наименьшим результатом платит банку 200 ₽. При равенстве соответствующий результат учитывается у всех игроков с ним."
+]);
+setEpochLines("ПЕРЕДЕЛ СОБСТВЕННОСТИ",[
+"Игрок с наибольшим количеством объектов обязан заплатить банку 300 ₽ в конце каждого круга.",
+"Игрок с наименьшим количеством объектов получает 300 ₽ из банка.",
+"При наступлении эпохи игрок с наибольшим количеством наличных перечисляет 300 ₽ игроку с наименьшим количеством объектов. Если один и тот же игрок подходит под оба условия, платит следующий по количеству наличных участник."
+]);
+D.epoch.push(
+["Тайное голосование","Каждый тайно выбирает одного другого участника. За себя голосовать нельзя. Игрок с наибольшим числом голосов получает 400 ₽ из банка. При равенстве награду получают все лидеры."],
+["Тайный союз","Каждый тайно выбирает одного другого участника. Если два игрока выбрали друг друга, каждый получает 250 ₽ из банка."],
+["Банковская тайна","Каждый выбирает одну из пяти закрытых ячеек; одну ячейку может выбрать только один игрок. Три ячейки содержат выигрыш, две — потерю. Содержимое и суммы меняются при каждом новом розыгрыше. После выбора всех участников ячейки открываются."],
+["Экономический рейтинг","Каждый тайно прогнозирует, кто из остальных участников окажется самым богатым по наличным. В конце эпохи все вместе сверяют наличные: верный прогноз приносит 400 ₽ из банка, неверный — плати 100 ₽ в банк."],
+["Колесо экономики","Каждый игрок один раз запускает колесо. Возможные результаты: +500 ₽, +300 ₽, +100 ₽, −100 ₽, −300 ₽ или −500 ₽."],
+["Тайный рейтинг","Каждый тайно распределяет остальных участников по местам. За первое место начисляется 2 балла, за второе — 1 балл, за остальные — 0. Игрок с наибольшим количеством баллов получает 500 ₽, с наименьшим платит 200 ₽."]
+);
+let pos={};try{pos=JSON.parse(localStorage.silaPos||"{}")}catch(e){}
 let pending={};try{pending=JSON.parse(localStorage.silaPending||"{}")}catch(e){}
 let vipHidden=false;
 let k="priv";
@@ -281,10 +318,12 @@ async function api(path,method="GET",data=null,host=false){
  if(!r.ok)throw Error(j.error||"Ошибка сервера");return j;
 }
 function setRoom(on){document.getElementById("roomDisconnected").classList.toggle("hide",on);document.getElementById("roomConnected").classList.toggle("hide",!on)}
+function isInteractiveEpoch(c){return c&&c.category==="epoch"&&["Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"].includes(c.title)}
 function renderSharedCards(){
  const allCards=roomState?.sharedCards||[],cards=allCards.filter(c=>!c.completed),list=document.getElementById("sharedFeedList");
  if(!cards.length){list.textContent=allCards.length?"Все выпавшие карты уже использованы.":"Пока никто не вытянул общих карт."}
- else{list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p></div>').join("")}
+ else{list.innerHTML=cards.map(c=>'<div class="activeEntry"><strong>'+safeText(c.title)+'</strong><div class="activeMeta">'+safeText(c.playerName)+' · '+safeText(N[c.category])+' · '+(c.active?"Активна":"Выпала")+'</div><p>'+safeText(c.effect)+'</p>'+(isInteractiveEpoch(c)?'<button class="next" data-open-event="'+c.id+'" style="margin-top:8px">Участвовать в событии</button>':'')+'</div>').join("")}
+ document.querySelectorAll("[data-open-event]").forEach(b=>b.onclick=()=>{const c=cards.find(x=>x.id===Number(b.dataset.openEvent));if(c){k="epoch";roomCurrent=c;home.classList.add("hide");play.classList.remove("hide");document.getElementById("name").textContent=N.epoch;document.getElementById("count").textContent="СОБЫТИЕ ЭПОХИ";renderRoomCurrent();}});
  const privateVip=(roomState?.myCards||[]).filter(c=>c.category==="vip"&&c.active&&!c.completed).map(c=>({...c,playerName:roomSession.name,isMine:true}));
  const activeCards=[...cards.filter(c=>c.active),...privateVip],active=activeCards.length;
  ["activeCountHome","activeCountPlay","activeCountModal"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=active?"· "+active:""});
@@ -366,6 +405,62 @@ document.getElementById("createRoomBtn").onclick=createSharedRoom;
 document.getElementById("joinRoomBtn").onclick=joinSharedRoom;
 document.getElementById("startRoomBtn").onclick=async()=>{try{await api("/api/"+roomSession.code+"/start","POST",{},true);roomCurrent=null;await refreshRoom(true);alert("Новая игра началась. Колоды перемешаны.")}catch(e){alert(e.message)}};
 document.getElementById("leaveRoomBtn").onclick=()=>{if(!confirm("Отключиться от комнаты на этом телефоне?"))return;clearInterval(roomPoll);roomPoll=null;roomSession=null;roomState=null;roomCurrent=null;saveRoom();setRoom(false)};
+
+async function loadEpochEvent(card){
+ const panel=document.getElementById("epochEventPanel");if(panel)panel.remove();
+ if(!isInteractiveEpoch(card))return;
+ const host=document.getElementById("card");
+ const wrap=document.createElement("div");wrap.id="epochEventPanel";wrap.className="done";wrap.innerHTML='<b>Интерактивное событие</b><p>Подключаем участников…</p>';
+ host.appendChild(wrap);
+ try{
+  await api("/api/"+roomSession.code+"/events/"+card.id+"/start","POST",{});
+  await refreshEpochEvent(card.id);
+ }catch(e){wrap.innerHTML='<b>Событие недоступно</b><p>'+safeText(e.message)+'</p>'}
+}
+async function refreshEpochEvent(drawId){
+ const panel=document.getElementById("epochEventPanel");if(!panel)return;
+ try{
+  const ev=await api("/api/"+roomSession.code+"/events/"+drawId+"/state");
+  const names=Object.fromEntries(ev.players.map(p=>[p.id,p.name]));
+  if(ev.status==="revealed"){renderEpochEventResult(panel,ev,names);return}
+  if(ev.mySubmission){panel.innerHTML='<b>Ответ принят</b><p>Ждём остальных участников: '+ev.submitted+' из '+ev.total+'. Твой выбор скрыт до общего раскрытия.</p>';return}
+  const others=ev.players.filter(p=>p.id!==roomSession.playerId);
+  let controls="";
+  if(["Тайное голосование","Тайный союз","Экономический рейтинг"].includes(ev.type)){
+   controls='<label>Твой выбор</label><select id="eventTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select>';
+  }else if(ev.type==="Банковская тайна"){
+   const taken=ev.takenCells||[];
+   controls='<label>Выбери закрытую ячейку</label><select id="eventCell">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(taken.includes(n)?"disabled":"")+'>'+ (taken.includes(n)?"Ячейка "+n+" · занята":"Ячейка "+n)+'</option>').join("")+'</select>';
+  }else if(ev.type==="Тайный рейтинг"){
+   controls='<p>Распредели всех остальных участников по местам. Первое место — 2 балла, второе — 1, остальные — 0.</p>'+others.map((p,i)=>'<label>Место '+(i+1)+'</label><select class="eventRank" data-rank="'+i+'"><option value="">Выбери игрока</option>'+others.map(q=>'<option value="'+q.id+'">'+safeText(q.name)+'</option>').join("")+'</select>').join("");
+  }else if(ev.type==="Колесо экономики"){
+   controls='<p>Нажми кнопку один раз. Результат будет случайным и сразу закрепится за тобой.</p>';
+  }
+  panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>Ответы остальных участников не видны. Результаты откроются, когда ответят все.</p>'+controls+'<button id="submitEpochEvent" class="next" style="width:100%;margin-top:12px">'+(ev.type==="Колесо экономики"?"Запустить колесо":"Подтвердить выбор")+'</button><p class="muted" id="eventWait">Ответили: '+ev.submitted+' из '+ev.total+'</p>';
+  document.getElementById("submitEpochEvent").onclick=async()=>{
+   const btn=document.getElementById("submitEpochEvent");btn.disabled=true;
+   try{
+    let data={};
+    if(["Тайное голосование","Тайный союз","Экономический рейтинг"].includes(ev.type))data.targetId=document.getElementById("eventTarget").value;
+    else if(ev.type==="Банковская тайна")data.cell=Number(document.getElementById("eventCell").value);
+    else if(ev.type==="Тайный рейтинг")data.order=Array.from(document.querySelectorAll(".eventRank")).map(x=>x.value);
+    await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",data);
+    await refreshEpochEvent(drawId);
+   }catch(e){alert(e.message);btn.disabled=false}
+  };
+ }catch(e){panel.innerHTML='<b>Ошибка события</b><p>'+safeText(e.message)+'</p>'}
+}
+function renderEpochEventResult(panel,ev,names){
+ const entries=ev.entries||[],r=ev.results||{};let html='<b>Результаты события · '+safeText(ev.type)+'</b>';
+ if(ev.type==="Тайное голосование")html+='<p>'+r.winners.map(id=>safeText(names[id])+' получает 400 ₽').join("<br>")+'</p><p class="muted">Голоса раскрыты всем участникам.</p>';
+ if(ev.type==="Тайный союз")html+=r.pairs.length?'<p>'+r.pairs.map(pair=>safeText(names[pair[0]])+' и '+safeText(names[pair[1]])+' получают по 250 ₽.</p>').join(""):'<p>Взаимных выборов не оказалось.</p>';
+ if(ev.type==="Банковская тайна")html+='<p>'+r.outcomes.map(x=>safeText(names[x.playerId])+': ячейка '+x.cell+' — '+(x.amount>0?"+":"")+x.amount+' ₽').join("<br>")+'</p>';
+ if(ev.type==="Экономический рейтинг")html+='<p>'+entries.map(x=>safeText(x.name)+' прогнозирует: '+safeText(names[x.value.targetId]||"—")).join("<br>")+'</p><p>Сверьте наличные при всех: верный прогноз +400 ₽, неверный −100 ₽.</p>';
+ if(ev.type==="Колесо экономики")html+='<p>'+r.outcomes.map(x=>safeText(names[x.playerId])+': '+(x.amount>0?"+":"")+x.amount+' ₽').join("<br>")+'</p>';
+ if(ev.type==="Тайный рейтинг")html+='<p>'+ev.players.map(p=>safeText(p.name)+': '+r.scores[p.id]+' балл(ов)').join("<br>")+'</p><p>Получают 500 ₽: '+r.winners.map(id=>safeText(names[id])).join(", ")+'<br>Платят 200 ₽: '+r.losers.map(id=>safeText(names[id])).join(", ")+'</p>';
+ panel.innerHTML=html+'<p class="muted">Результаты открыты у всех участников.</p>';
+}
+
 function renderRoomCurrent(){
  const c=document.getElementById("card");
  if(!roomCurrent)return;
@@ -374,6 +469,7 @@ function renderRoomCurrent(){
  c.querySelector(".tag").textContent=N[k]+" · КАРТА";
  c.querySelector("h1").textContent=roomCurrent.title;
  c.querySelector(".effect").textContent=roomCurrent.effect;
+ if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);else{const p=document.getElementById("epochEventPanel");if(p)p.remove();}
  document.getElementById("addActiveBtn").style.display=roomCurrent.active?"none":"block";
  document.getElementById("restart").style.display="block";
  document.getElementById("restart").textContent="Задание выполнено";
