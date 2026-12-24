@@ -535,7 +535,10 @@ async function refreshSanctionEvent(drawId){
    choice.onchange=update;update();
    document.getElementById("submitSanctionChoice").onclick=async()=>{const btn=document.getElementById("submitSanctionChoice");btn.disabled=true;try{const v=choice.value,data={choice:v};if(v==="pay100"||v==="pay200")data.targetId=document.getElementById("sanctionTarget").value;if(v==="lostIncome")data.enterprise=document.getElementById("sanctionEnterprise").value.trim();await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",data);await refreshSanctionEvent(drawId)}catch(e){alert(e.message);btn.disabled=false}};
   }
- }catch(e){panel.innerHTML='<b>'+safeText(roomCurrent?.title||"Интерактивная санкция")+'</b><p>Ждём, пока владелец карты откроет событие.</p>';}
+ }catch(e){
+  if(panel.querySelector("#startSanctionEvent"))return;
+  panel.innerHTML='<b>'+safeText(roomCurrent?.title||"Интерактивная санкция")+'</b><p>Ждём, пока владелец карты откроет событие.</p>';
+ }
 }
 async function loadEpochEvent(card){
  const panel=document.getElementById("epochEventPanel");if(panel)panel.remove();
