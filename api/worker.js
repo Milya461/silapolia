@@ -330,6 +330,7 @@ async function drawCard(request, env, code) {
   return json({
     id: assigned.id,
     category,
+    playerId: player.id,
     cardId: assigned.card_id,
     title: card[0],
     effect: card[1],
@@ -355,6 +356,7 @@ async function getState(request, env, code) {
     return {
       id: row.id,
       category: row.category,
+      playerId: player.id,
       title: card[0],
       effect: card[1],
       active: !!row.is_active,
