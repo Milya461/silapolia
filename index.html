@@ -59,6 +59,13 @@ button,input,select{font:inherit}button{cursor:pointer}
 @media(max-width:430px){.head{height:150px;margin-bottom:24px}.grid{gap:11px;padding:0 16px}.cat{padding:13px;min-height:132px}.cat b{font-size:12px;margin-top:24px}.cat small{font-size:10px}.topTools{margin-left:16px;margin-right:16px}.manage{margin-left:16px;margin-right:16px}#play{padding:0 16px}.actions button{font-size:15px}.homeIntro{margin-left:16px;margin-right:16px}.modalActions{grid-template-columns:1fr}}
 
 
+/* Личные интерактивные привилегии */
+.privChoiceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.privChoice{min-height:100px;border:3px solid #080808;border-radius:0;background:#f47ba5;box-shadow:5px 5px 0 #080808;font-weight:900;font-size:17px;color:#080808;padding:10px}
+.privChoice:nth-child(2){background:#f59a00}.privChoice:nth-child(3){background:#08b6cc}
+.privChoice:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #080808}
+.privChoice:disabled{opacity:.55}
+.privResult{border:3px solid #080808;background:#08b6cc;box-shadow:5px 5px 0 #080808;padding:18px;margin-top:16px;font-weight:900;text-align:center;font-size:20px}
 /* Интерактивные конверты и колесо экономики */
 .envelope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
 .envelope{position:relative;min-height:112px;border:3px solid #080808;border-radius:0;background:#f47ba5;box-shadow:5px 5px 0 #080808;padding:0;overflow:hidden;transition:transform .12s,box-shadow .12s}
@@ -106,7 +113,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 priv:[
 ["Золотой пропуск","Выбери игрока: следующий денежный платёж за тебя он оплачивает из своих средств."],
 ["Тайный инвестор","Получи 300 ₽ из банка при следующем прохождении стартовой клетки."],
-["Удачный торг","Один раз купи свободный объект на 100 ₽ дешевле."],
+["Удачный торг","Один раз, остановившись на клетке со свободным объектом, можешь купить его на 100 ₽ дешевле обычной стоимости."],
 ["Удачный торг","Брось два кубика: банк выплачивает тебе сумму, равную результату × 10 ₽."],
 ["Страховой полис","Отмени первый денежный штраф от санкции. После применения сбрось карту."],
 ["Второй шанс","Перебрось один свой бросок кубика. Второй результат обязателен."],
@@ -126,7 +133,7 @@ priv:[
 ["Право на покупку","Один раз за игру можешь купить любое свободное предприятие у банка по полной стоимости, даже если не остановился на его клетке."],
 ["Выгодная страховка","Получи 300 ₽, если до следующего своего хода не получишь арендный доход."],
 ["Контрольный шаг","Один раз за игру после броска кубика можешь изменить выпавшее число на +1 или −1. Новый результат обязателен."],
-["Секретный покупатель","Выбери свободный объект. До конца круга только ты можешь купить его по обычной цене."],
+["Секретный покупатель","Выбери один свободный объект. До конца круга только ты можешь его купить. Остальные игроки не могут приобрести его, даже если остановятся на этой клетке."],
 ["Щедрый партнёр","Получи 300 ₽. Затем можешь подарить любому игроку 100 ₽ и получить от банка ещё 200 ₽."],
 ["Удачная оценка","Выбери один свой объект. При следующей уплате аренды за него получи дополнительно 300 ₽ из банка."],
 ["Большая удача","Получи 300 ₽ и передвинься на 3 клетки вперёд."],
@@ -136,7 +143,10 @@ priv:[
 ["Распечатанная привилегия","Возьми одну карту из распечатанной колоды привилегий."],
 ["Распечатанная привилегия","Возьми одну карту из распечатанной колоды привилегий."],
 ["Распечатанная привилегия","Возьми одну карту из распечатанной колоды привилегий."]
-],
+,["Тайный сундук","Выбери один из трёх сундуков. Внутри — 50 ₽, 200 ₽ или 350 ₽."],
+["Двойная ставка","Выбери ставку 100, 200 или 300 ₽. При выигрыше получи двойную сумму ставки, при проигрыше потеряй ставку. Шанс выигрыша — 50%."],
+["Рискованный капитал","Выбери: гарантированно получить 200 ₽ или рискнуть ради 600 ₽. При риске шанс получить 600 ₽ — 40%, шанс не получить ничего — 60%."],
+["Наследство","Выбери одну из трёх папок. В наследстве — 100 ₽, 300 ₽ или 600 ₽."]],
 sanc:[
 ["Внеплановая проверка","Заплати в банк 300 ₽. Если у тебя больше всех наличных — 500 ₽."],
 ["Чужая помощь","Игрок слева выбирает: ты отдаёшь ему 300 ₽ или бесплатно передаёшь право получить свободный объект."],
@@ -336,6 +346,48 @@ async function api(path,method="GET",data=null,host=false){
  if(!r.ok)throw Error(j.error||"Ошибка сервера");return j;
 }
 function setRoom(on){document.getElementById("roomDisconnected").classList.toggle("hide",on);document.getElementById("roomConnected").classList.toggle("hide",!on)}
+function isInteractivePrivilege(c){
+ return c&&c.category==="priv"&&["Тайный сундук","Двойная ставка","Рискованный капитал","Наследство"].includes(c.title);
+}
+function privilegeResultKey(card){
+ return "silapolia-priv-result:"+roomSession.code+":"+roomSession.playerId+":"+card.id;
+}
+function privilegeShuffle(values){
+ const a=values.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+function showPrivilegeResult(panel,card,result){
+ const amount=Number(result.amount)||0;
+ const display=amount>0?"+"+amount:amount<0?"−"+Math.abs(amount):"0";
+ panel.innerHTML='<b>'+safeText(card.title)+'</b><div class="privResult">'+safeText(result.message)+'<br><span style="font-size:30px">'+display+' ₽</span></div><p class="muted">Результат сохранён на этом устройстве. Интерактив доступен только тебе.</p>';
+}
+function loadPrivilegeEvent(card){
+ const old=document.getElementById("privilegeEventPanel");if(old)old.remove();
+ if(!isInteractivePrivilege(card))return;
+ const host=document.getElementById("card");
+ const panel=document.createElement("div");panel.id="privilegeEventPanel";panel.className="done";host.appendChild(panel);
+ const key=privilegeResultKey(card),saved=localStorage.getItem(key);
+ if(saved){try{showPrivilegeResult(panel,card,JSON.parse(saved));return}catch(e){localStorage.removeItem(key);}}
+ const save=(result)=>{localStorage.setItem(key,JSON.stringify(result));showPrivilegeResult(panel,card,result);};
+ if(card.title==="Тайный сундук"||card.title==="Наследство"){
+  const values=card.title==="Тайный сундук"?privilegeShuffle([50,200,350]):privilegeShuffle([100,300,600]);
+  const label=card.title==="Тайный сундук"?"Выбери один из трёх закрытых сундуков.":"Выбери одну из трёх закрытых папок.";
+  panel.innerHTML='<b>'+safeText(card.title)+'</b><p>'+label+' Содержимое откроется после выбора.</p><div class="privChoiceGrid">'+["●","▲","◆"].map((x,i)=>'<button class="privChoice" data-priv-pick="'+i+'">'+x+'</button>').join("")+'</div>';
+  panel.querySelectorAll("[data-priv-pick]").forEach(b=>b.onclick=()=>{const amount=values[Number(b.dataset.privPick)];save({amount,message:card.title==="Тайный сундук"?"Сундук открыт!":"Наследство получено!"});});
+  return;
+ }
+ if(card.title==="Двойная ставка"){
+  panel.innerHTML='<b>Двойная ставка</b><p>Выбери размер ставки. Шанс выигрыша — 50%, шанс проигрыша — 50%.</p><label>Размер ставки</label><select id="privStake" style="width:100%;padding:12px;border:2px solid #080808"><option value="100">100 ₽</option><option value="200">200 ₽</option><option value="300">300 ₽</option></select><button id="privBetBtn" class="next" style="width:100%;margin-top:14px">Сделать ставку</button>';
+  panel.querySelector("#privBetBtn").onclick=()=>{const stake=Number(panel.querySelector("#privStake").value),win=Math.random()<.5;save({amount:win?stake*2:-stake,message:win?"Ставка сыграла! Ты выиграл вдвое больше.":"Ставка не сыграла. Ты потерял сумму ставки."});};
+  return;
+ }
+ if(card.title==="Рискованный капитал"){
+  panel.innerHTML='<b>Рискованный капитал</b><p>Выбери гарантированную выплату или риск. При риске: 40% на 600 ₽ и 60% на 0 ₽.</p><div class="actions"><button id="privSafeBtn" class="next">Забрать гарантированные 200 ₽</button><button id="privRiskBtn" class="restart">Рискнуть ради 600 ₽</button></div>';
+  panel.querySelector("#privSafeBtn").onclick=()=>save({amount:200,message:"Ты выбрал гарантированную выплату."});
+  panel.querySelector("#privRiskBtn").onclick=()=>{const win=Math.random()<.4;save({amount:win?600:0,message:win?"Риск оправдался!":"В этот раз без выигрыша."});};
+ }
+}
 function isInteractiveEpoch(c){return c&&c.category==="epoch"&&["ЧЁРНЫЙ РЫНОК","Тайное голосование","Тайный союз","Банковская тайна","Экономический рейтинг","Колесо экономики","Тайный рейтинг"].includes(c.title)}
 function renderSharedCards(){
  const allCards=roomState?.sharedCards||[],cards=allCards.filter(c=>!c.completed),list=document.getElementById("sharedFeedList");
@@ -414,7 +466,7 @@ async function drawSharedCard(){
   document.getElementById("name").textContent=N[k];document.getElementById("count").textContent="ТВОЯ КАРТА";
   const c=document.getElementById("card");c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
   c.querySelector(".tag").textContent=N[k]+" · КАРТА";c.querySelector("h1").textContent=roomCurrent.title;c.querySelector(".effect").textContent=roomCurrent.effect;
-  if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);
+  if(isInteractivePrivilege(roomCurrent))loadPrivilegeEvent(roomCurrent);else if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);
   document.getElementById("next").style.display="block";document.getElementById("next").textContent="Получить следующую карту →";document.getElementById("addActiveBtn").style.display="block";document.getElementById("restart").style.display="block";
   document.getElementById("hideVipBtn").style.display=k==="vip"?"block":"none";await refreshRoom(false);
  }catch(e){alert(e.message)}
@@ -538,7 +590,7 @@ function renderRoomCurrent(){
  c.querySelector(".tag").textContent=N[k]+" · КАРТА";
  c.querySelector("h1").textContent=roomCurrent.title;
  c.querySelector(".effect").textContent=roomCurrent.effect;
- if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);else{const p=document.getElementById("epochEventPanel");if(p)p.remove();}
+ if(isInteractivePrivilege(roomCurrent))loadPrivilegeEvent(roomCurrent);else if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);else{const p=document.getElementById("epochEventPanel");if(p)p.remove();const q=document.getElementById("privilegeEventPanel");if(q)q.remove();}
  document.getElementById("addActiveBtn").style.display=roomCurrent.active?"none":"block";
  document.getElementById("restart").style.display="block";
  document.getElementById("restart").textContent="Задание выполнено";
