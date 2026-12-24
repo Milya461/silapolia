@@ -111,12 +111,12 @@ vip:[
 ]
 };
 // Синхронная актуальная редакция колоды эпох для всех комнат.
-DECKS.epoch = DECKS.epoch.filter((c,i)=>i!==8 && i!==11 && c[0]);
+// Сохраняем исходные индексы карт, чтобы уже созданные комнаты не перепутали выданные карты.
 function setEpochLines(title, lines){const c=DECKS.epoch.find(x=>x[0]===title);if(c)c[1]=lines.join("\n");}
 setEpochLines("ЭПОХА БОЛЬШИХ СДЕЛОК",[
 "Все игроки могут продавать свои предприятия банку за 75% их стоимости.",
 "При покупке предприятия у другого игрока покупатель один раз за эпоху может разделить оплату: 80% стоимости передать продавцу, а 20% перечислить банку.",
-"При продаже предприятия другому игроку продавец получает от банка дополнительную выплату 150 ₽ за каждую такую продажу."
+"За каждую сделку между игроками, связанную с покупкой, продажей или обменом предприятий, банк выплачивает обоим участникам по 100 ₽."
 ]);
 setEpochLines("ЧЁРНЫЙ РЫНОК",[
 "Каждый игрок может покупать свободные предприятия, объекты и сети у банка со скидкой 30%.",
@@ -204,7 +204,7 @@ async function hostAuth(request, env, code) {
 async function seedDecks(db, code) {
   const statements = [];
   for (const category of Object.keys(DECKS)) {
-    const ids = shuffle(DECKS[category].map((card, i) => card && card[0] ? i : -1).filter(i => i >= 0));
+    const ids = shuffle(DECKS[category].map((card, i) => card && card[0] && !(category === "epoch" && (card[0] === "ПРИВАТИЗАЦИЯ" || card[0] === "БИРЖЕВОЙ БУМ")) ? i : -1).filter(i => i >= 0));
     ids.forEach((cardId, position) => {
       statements.push(db.prepare(
         "INSERT INTO room_decks (room_code, category, card_id, position) VALUES (?, ?, ?, ?)"
