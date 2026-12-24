@@ -343,7 +343,7 @@ async function refreshRoom(showError=false){
   document.getElementById("roomPlayers").innerHTML="<b>Участники:</b><br>"+roomState.players.map(p=>safeText(p.name)+(p.id===roomSession.playerId?" (ты)":"")).join("<br>");
   document.getElementById("startRoomBtn").style.display=roomSession.hostToken?"block":"none";
   setRoom(true);renderSharedCards();
-  if(roomCurrent){const c=roomState.myCards.find(x=>x.id===roomCurrent.id);if(c)roomCurrent=c;}
+  if(roomCurrent){const c=roomState.myCards.find(x=>x.id===roomCurrent.id)||roomState.sharedCards.find(x=>x.id===roomCurrent.id);if(c)roomCurrent=c;if(isInteractiveEpoch(roomCurrent))refreshEpochEvent(roomCurrent.id);}
   if(roomState.room.status==="finished"){clearInterval(roomPoll);roomPoll=null;}
  }catch(e){if(showError)alert(e.message);else if(!roomState)setRoom(false)}
 }
@@ -396,6 +396,7 @@ async function drawSharedCard(){
   document.getElementById("name").textContent=N[k];document.getElementById("count").textContent="ТВОЯ КАРТА";
   const c=document.getElementById("card");c.innerHTML='<div class="tag"></div><h1></h1><div class="effect"></div>';
   c.querySelector(".tag").textContent=N[k]+" · КАРТА";c.querySelector("h1").textContent=roomCurrent.title;c.querySelector(".effect").textContent=roomCurrent.effect;
+  if(isInteractiveEpoch(roomCurrent))loadEpochEvent(roomCurrent);
   document.getElementById("next").style.display="block";document.getElementById("next").textContent="Получить следующую карту →";document.getElementById("addActiveBtn").style.display="block";document.getElementById("restart").style.display="block";
   document.getElementById("hideVipBtn").style.display=k==="vip"?"block":"none";await refreshRoom(false);
  }catch(e){alert(e.message)}
