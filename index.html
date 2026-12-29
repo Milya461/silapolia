@@ -568,13 +568,13 @@ async function refreshSanctionEvent(drawId){
   if(ev.type==="Опасный выбор"||ev.type==="Плохой договор"){
    if(!sanctionOwner(roomCurrent)){panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>Владелец карты выбирает одну из трёх закрытых карт на своём телефоне.</p>';return;}
    const others=ev.players.filter(p=>p.id!==roomSession.playerId);
-   panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>'+(ev.type==="Опасный выбор"?"Выбери одну закрытую карту. Последствие откроется после выбора.":"Перед тобой три закрытых договора. Выбери один — его условие откроется после выбора.")+'</p><div class="privChoiceGrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" class="privChoice" data-sanction-slot="1">●</button><button type="button" class="privChoice" data-sanction-slot="2">▲</button><button type="button" class="privChoice" data-sanction-slot="3">◆</button></div><div id="sanctionExtra"><label>Соперник для выплаты (если потребуется)</label><select id="sanctionTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select><label>Предприятие (если потребуется)</label><input id="sanctionEnterprise" placeholder="Название предприятия"></div><p class="muted">Условие выбранной карты откроется после нажатия.</p>';
+   panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>'+(ev.type==="Опасный выбор"?"Выбери одну закрытую карту. Последствие откроется после выбора.":"Перед тобой три закрытых договора. Выбери один — его условие откроется после выбора.")+'</p><div class="privChoiceGrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" class="privChoice" data-sanction-slot="1">●</button><button type="button" class="privChoice" data-sanction-slot="2">▲</button><button type="button" class="privChoice" data-sanction-slot="3">◆</button></div><div id="sanctionExtra"><label>Соперник для выплаты (если потребуется)</label><select id="sanctionTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select></div><p class="muted">Условие выбранной карты откроется после нажатия. Если выпадет договор с предприятием, выберешь его после раскрытия.</p>';
    panel.querySelectorAll("[data-sanction-slot]").forEach(cardButton=>cardButton.addEventListener("click",async()=>{
     if(cardButton.disabled)return;
     const slot=Number(cardButton.dataset.sanctionSlot);
     panel.querySelectorAll("[data-sanction-slot]").forEach(x=>x.disabled=true);
     try{
-     const data={slot,targetId:panel.querySelector("#sanctionTarget")?.value||null,enterprise:panel.querySelector("#sanctionEnterprise")?.value.trim()||""};
+     const data={slot,targetId:panel.querySelector("#sanctionTarget")?.value||null};
      await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",data);
      await refreshSanctionEvent(drawId);
     }catch(e){panel.querySelectorAll("[data-sanction-slot]").forEach(x=>x.disabled=false);alert(e.message);}
