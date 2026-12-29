@@ -382,8 +382,8 @@ function loadPrivilegeEvent(card){
  if(card.title==="Тайный сундук"||card.title==="Наследство"){
   const values=card.title==="Тайный сундук"?privilegeShuffle([50,200,350]):privilegeShuffle([100,300,600]);
   const label=card.title==="Тайный сундук"?"Выбери один из трёх закрытых сундуков.":"Выбери одну из трёх закрытых папок.";
-  panel.innerHTML='<b>'+safeText(card.title)+'</b><p>'+label+' Содержимое откроется после выбора.</p><div class="privChoiceGrid">'+["●","▲","◆"].map((x,i)=>'<button class="privChoice" data-priv-pick="'+i+'">'+x+'</button>').join("")+'</div>';
-  panel.querySelectorAll("[data-priv-pick]").forEach(b=>b.onclick=()=>{const amount=values[Number(b.dataset.privPick)];save({amount,message:card.title==="Тайный сундук"?"Сундук открыт!":"Наследство получено!"});});
+  panel.innerHTML='<b>'+safeText(card.title)+'</b><p>'+label+' Содержимое откроется после выбора.</p><div class="privChoiceGrid">'+["●","▲","◆"].map((x,i)=>'<button type="button" class="privChoice" data-priv-pick="'+i+'">'+x+'</button>').join("")+'</div>';
+  panel.querySelectorAll("[data-priv-pick]").forEach(b=>b.addEventListener("click",()=>{const selectedIndex=Number(b.getAttribute("data-priv-pick"));if(Number.isInteger(selectedIndex)&&selectedIndex>=0&&selectedIndex<values.length){const amount=values[selectedIndex];save({amount,message:card.title==="Тайный сундук"?"Сундук открыт!":"Наследство получено!"});}}));
   return;
  }
  if(card.title==="Двойная ставка"){
@@ -411,9 +411,9 @@ function loadVipEvent(card){
  const others=(roomState?.players||[]).filter(p=>p.id!==roomSession.playerId);
  const playerOptions=others.map(p=>'<option value="'+safeText(p.id)+'">'+safeText(p.name)+'</option>').join("");
  if(["КОРОЛЬ БАНКОВ","ОХОТНИК ЗА СОКРОВИЩАМИ"].includes(card.title)){
-  const values=card.title==="КОРОЛЬ БАНКОВ"?[300,400,500]:[300,300,500,500,1000],shuffled=values.slice().sort(()=>Math.random()-.5);
-  panel.innerHTML='<b>'+safeText(card.title)+'</b><p>Выбери один закрытый вариант. Сумма откроется после выбора.</p><div class="privChoiceGrid" style="grid-template-columns:repeat('+Math.min(3,shuffled.length)+',1fr)">'+shuffled.map((v,i)=>'<button class="privChoice" data-pick="'+i+'">'+["●","▲","◆","✦","■"][i]+'</button>').join("")+'</div>';
-  panel.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>finish("Ты открыл свой выигрыш!",shuffled[Number(b.dataset.pick)]));return;
+  const values=card.title==="КОРОЛЬ БАНКОВ"?[300,400,500]:[300,300,500,500,1000],shuffled=privilegeShuffle(values);
+  panel.innerHTML='<b>'+safeText(card.title)+'</b><p>Выбери один закрытый вариант. Сумма откроется после выбора.</p><div class="privChoiceGrid" style="grid-template-columns:repeat('+Math.min(3,shuffled.length)+',1fr)">'+shuffled.map((v,i)=>'<button type="button" class="privChoice" data-pick="'+i+'">'+["●","▲","◆","✦","■"][i]+'</button>').join("")+'</div>';
+  panel.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{const selectedIndex=Number(b.getAttribute("data-pick"));if(Number.isInteger(selectedIndex)&&selectedIndex>=0&&selectedIndex<shuffled.length)finish("Ты открыл свой выигрыш!",shuffled[selectedIndex]);}));return;
  }
  if(card.title==="ФИНАНСОВЫЙ ГЕНИЙ"){
   if(!others.length){panel.innerHTML="<b>ФИНАНСОВЫЙ ГЕНИЙ</b><p>Для дуэли нужен второй участник.</p>";return}
