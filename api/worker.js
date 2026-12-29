@@ -486,7 +486,16 @@ async function startEvent(request, env, code, drawId) {
   payload = JSON.stringify(payload);
   await env.DB.prepare("INSERT OR IGNORE INTO room_events (room_code, draw_id, event_type, status, payload, created_at) VALUES (?, ?, ?, 'open', ?, ?)")
     .bind(code, drawId, eventType, payload, Date.now()).run();
-  const event = await env.DB.prepare("SELECT id FROM room_events WHERE draw_id = ? AND room_code = ?").bind(drawId, code).first();
+  let event = await env.DB.prepare("SELECT id, event_type, status, payload FROM room_events WHERE draw_id = ? AND room_code = ?").bind(drawId, code).first();
+  if (isSanction && event && event.status === "open" && ["Опасный выбор","Плохой договор"].includes(event.event_type)) {
+    const savedPayload = JSON.parse(event.payload || "{}");
+    if (!Array.isArray(savedPayload.hiddenChoices)) {
+      savedPayload.hiddenChoices = event.event_type === "Опасный выбор"
+        ? shuffle(["lose200","pay100","skipPurchase"])
+        : shuffle(["bank300","pay200","lostIncome"]);
+      await env.DB.prepare("UPDATE room_events SET payload = ? WHERE id = ?").bind(JSON.stringify(savedPayload), event.id).run();
+    }
+  }
   return json({ ok: true, eventId: event.id });
 }
 async function getEvent(request, env, code, drawId) {
@@ -545,7 +554,7 @@ async function submitEvent(request, env, code, drawId) {
     if (!Number.isInteger(slot) || slot < 1 || slot > 3 || !Array.isArray(eventPayload.hiddenChoices)) return fail("Выбери один из трёх закрытых договоров.");
     const choice = eventPayload.hiddenChoices[slot - 1];
     if (choice === "pay200" && !others.some(p=>p.id===data.targetId)) return fail("Для выбранного договора укажи соперника для выплаты.");
-    if (choice === "lostIncome" && !String(data.enterprise||"").trim()) return fail("Для выбранного договора укажи своё предприятие.");
+    
     value = { choice, targetId:data.targetId||null, enterprise:String(data.enterprise||"").trim(), slot };
   } else if (event.event_type === "Тайное голосование" || event.event_type === "Тайный союз" || event.event_type === "Экономический рейтинг") {
     if (!others.some(p => p.id === data.targetId)) return fail("Выбери другого участника. За себя голосовать нельзя.");
@@ -591,7 +600,7 @@ async function submitEvent(request, env, code, drawId) {
       const x=parsed[0], labels={lose200:"Потерять 200 ₽",pay100:"Отдать 100 ₽ игроку",skipPurchase:"Пропустить следующую возможность купить предприятие"};
       results={ownerId:x.playerId,ownerName:x.name,choice:x.value.choice,targetId:x.value.targetId,targetName:players.find(p=>p.id===x.value.targetId)?.name||null,description:labels[x.value.choice]};
     } else if (event.event_type === "Плохой договор") {
-      const x=parsed[0], labels={bank300:"Заплатить 300 ₽ в банк",pay200:"Заплатить выбранному сопернику 200 ₽",lostIncome:"Следующий доход от выбранного предприятия полностью перечислить банку"};
+      const x=parsed[0], labels={bank300:"Заплатить 300 ₽ в банк",pay200:"Заплатить выбранному сопернику 200 ₽",lostIncome:"Выбери одно своё предприятие. Следующий доход от него полностью перечисли банку."};
       results={ownerId:x.playerId,ownerName:x.name,choice:x.value.choice,targetId:x.value.targetId,targetName:players.find(p=>p.id===x.value.targetId)?.name||null,enterprise:x.value.enterprise||null,description:labels[x.value.choice]};
     } else if (event.event_type === "Тайное голосование") {
       const counts = {}; parsed.forEach(x => counts[x.value.targetId] = (counts[x.value.targetId]||0)+1);
