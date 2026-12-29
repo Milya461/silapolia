@@ -158,14 +158,14 @@ sanc:[
 ["",""],
 ["Чужая выгода","Выбери одного игрока. При следующем прохождении тобой клетки старта банк перечисляет ему не только его обычную выплату, но и всю сумму, которую должен был получить ты. Сам ты выплату не получаешь."],
 ["Принудительный выкуп","Выбери своё предприятие. В течение следующих трёх кругов первый игрок, который остановится на его клетке, может выкупить его у тебя за половину полной стоимости. Ты не можешь отказаться. Если за это время никто не остановится на его клетке, эффект прекращается."],
-["Чёрная полоса","До следующего своего хода каждый денежный доход от других игроков уменьшается на 50 ₽."],
+["Чёрная полоса","Только при первом ближайшем денежном платеже, который ты должен получить от другого игрока, сумма уменьшается на 50 ₽, но не может стать меньше 0 ₽. После этого санкция прекращается."],
 ["Чужая собственность","Заплати игроку с наибольшим количеством предприятий 100 ₽ за каждое своё предприятие, но не более 400 ₽."],
 ["Неудачная инвестиция","Выбери одно своё предприятие. До следующего своего хода оно не приносит тебе дохода."],
 ["Аукцион неудачника","Выставь одно своё предприятие на аукцион среди остальных игроков. Начальная цена — полная стоимость предприятия. Если никто не покупает, оно остаётся у тебя."],
 ["Потеря репутации","Следующий игрок, который должен заплатить тебе аренду, вместо этого платит её в банк."],
 ["Чужой приоритет","Следующий свободный объект, который ты захочешь купить, сначала предложи игроку справа по стандартной цене. Если он откажется, можешь купить сам."],
 ["Непредвиденный поворот","Поменяйся местами на поле с ближайшим впереди тебя игроком. Эффект клетки, на которую попал, выполни."],
-["Неудачная стратегия","В следующий свой ход вместо движения вперёд передвинься назад на количество клеток, выпавшее на кубике."],
+["Неудачная стратегия","В следующий свой ход вместо движения вперёд передвинься назад на количество клеток, выпавшее на кубике. Покупать предприятия в этот ход нельзя, но аренду при остановке на чужом предприятии ты обязан заплатить."],
 ["Перераспределение","Выбери одного игрока. Он забирает у тебя один объект на выбор, выплатив тебе 20% его стоимости."],
 ["Долгий расчёт","Выбери игрока. До конца следующего круга он получает 100 ₽ из банка каждый раз, когда ты получаешь арендный доход."],
 ["Распечатанная санкция","Возьми одну карту из распечатанной колоды санкций."],
@@ -254,7 +254,7 @@ setEpochLines("ИНФЛЯЦИОННЫЙ ШОК",[
 "Каждый игрок бросает кубик. Игрок с наибольшим результатом получает от банка 500 ₽, игрок с наименьшим результатом платит банку 200 ₽. При равенстве соответствующий результат учитывается у всех игроков с ним."
 ]);
 setEpochLines("ПЕРЕДЕЛ СОБСТВЕННОСТИ",[
-"Игрок с наибольшим количеством объектов обязан заплатить банку 300 ₽ в конце каждого круга.",
+"Игрок с наибольшим количеством объектов обязан заплатить банку 200 ₽ в конце каждого круга.",
 "Игрок с наименьшим количеством объектов получает 300 ₽ из банка.",
 "При наступлении эпохи игрок с наибольшим количеством наличных перечисляет 300 ₽ игроку с наименьшим количеством объектов. Если один и тот же игрок подходит под оба условия, платит следующий по количеству наличных участник."
 ]);
@@ -554,7 +554,7 @@ async function refreshSanctionEvent(drawId){
     let detail=safeText(r.description||"");
     if(r.targetName)detail+='<br>Игрок: <strong>'+safeText(r.targetName)+'</strong>';
     if(r.enterprise)detail+='<br>Предприятие: <strong>'+safeText(r.enterprise)+'</strong>';
-    panel.innerHTML='<b>'+safeText(ev.type)+' · выбранное последствие</b><p>'+detail+'</p><p class="muted">Результат виден всем участникам. Выполните денежное последствие вручную.</p>';
+    panel.innerHTML='<b>'+safeText(ev.type)+' · выбранное последствие</b><p>'+detail+'</p><p class="muted">Результат виден всем участникам. Выполните условие вручную.</p>';
    }
    return;
   }
@@ -566,19 +566,19 @@ async function refreshSanctionEvent(drawId){
    return;
   }
   if(ev.type==="Опасный выбор"||ev.type==="Плохой договор"){
-   if(!sanctionOwner(roomCurrent)){panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>Владелец карты выбирает одно из закрытых последствий на своём телефоне.</p>';return;}
+   if(!sanctionOwner(roomCurrent)){panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>Владелец карты выбирает одну из трёх закрытых карт на своём телефоне.</p>';return;}
    const others=ev.players.filter(p=>p.id!==roomSession.playerId);
-   let controls='';
-   if(ev.type==="Опасный выбор"){
-    controls='<label>Выбери последствие</label><select id="sanctionChoice"><option value="lose200">Потерять 200 ₽</option><option value="pay100">Отдать 100 ₽ выбранному игроку</option><option value="skipPurchase">Пропустить следующую возможность купить предприятие</option></select><div id="sanctionTargetWrap" style="display:none"><label>Кому передать 100 ₽</label><select id="sanctionTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select></div>';
-   }else{
-    controls='<label>Выбери закрытый договор</label><select id="sanctionChoice"><option value="bank300">Договор №1</option><option value="pay200">Договор №2</option><option value="lostIncome">Договор №3</option></select><div id="sanctionTargetWrap" style="display:none"><label>Какому сопернику заплатить 200 ₽</label><select id="sanctionTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select></div><div id="sanctionEnterpriseWrap" style="display:none"><label>Твоё предприятие</label><input id="sanctionEnterprise" placeholder="Название предприятия"></div>';
-   }
-   panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>'+(ev.type==="Опасный выбор"?"Выбери одно последствие.":"Три договора закрыты. Выбери один — условие откроется после подтверждения.")+'</p>'+controls+'<button id="submitSanctionChoice" class="next" style="width:100%;margin-top:12px">Открыть выбор</button>';
-   const choice=document.getElementById("sanctionChoice");
-   const update=()=>{const v=choice.value;const tw=document.getElementById("sanctionTargetWrap"),ew=document.getElementById("sanctionEnterpriseWrap");if(tw)tw.style.display=(v==="pay100"||v==="pay200")?"block":"none";if(ew)ew.style.display=v==="lostIncome"?"block":"none";};
-   choice.onchange=update;update();
-   document.getElementById("submitSanctionChoice").onclick=async()=>{const btn=document.getElementById("submitSanctionChoice");btn.disabled=true;try{const v=choice.value,data={choice:v};if(v==="pay100"||v==="pay200")data.targetId=document.getElementById("sanctionTarget").value;if(v==="lostIncome")data.enterprise=document.getElementById("sanctionEnterprise").value.trim();await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",data);await refreshSanctionEvent(drawId)}catch(e){alert(e.message);btn.disabled=false}};
+   panel.innerHTML='<b>'+safeText(ev.type)+'</b><p>'+(ev.type==="Опасный выбор"?"Выбери одну закрытую карту. Последствие откроется после выбора.":"Перед тобой три закрытых договора. Выбери один — его условие откроется после выбора.")+'</p><div class="privChoiceGrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" class="privChoice" data-sanction-slot="1">●</button><button type="button" class="privChoice" data-sanction-slot="2">▲</button><button type="button" class="privChoice" data-sanction-slot="3">◆</button></div><div id="sanctionExtra"><label>Соперник для выплаты (если потребуется)</label><select id="sanctionTarget">'+others.map(p=>'<option value="'+p.id+'">'+safeText(p.name)+'</option>').join("")+'</select><label>Предприятие (если потребуется)</label><input id="sanctionEnterprise" placeholder="Название предприятия"></div><p class="muted">Условие выбранной карты откроется после нажатия.</p>';
+   panel.querySelectorAll("[data-sanction-slot]").forEach(cardButton=>cardButton.addEventListener("click",async()=>{
+    if(cardButton.disabled)return;
+    const slot=Number(cardButton.dataset.sanctionSlot);
+    panel.querySelectorAll("[data-sanction-slot]").forEach(x=>x.disabled=true);
+    try{
+     const data={slot,targetId:panel.querySelector("#sanctionTarget")?.value||null,enterprise:panel.querySelector("#sanctionEnterprise")?.value.trim()||""};
+     await api("/api/"+roomSession.code+"/events/"+drawId+"/submit","POST",data);
+     await refreshSanctionEvent(drawId);
+    }catch(e){panel.querySelectorAll("[data-sanction-slot]").forEach(x=>x.disabled=false);alert(e.message);}
+   }));
   }
  }catch(e){
   if(panel.querySelector("#startSanctionEvent"))return;
