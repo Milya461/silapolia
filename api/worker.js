@@ -293,8 +293,18 @@ async function startGame(request, env, code) {
 }
 async function endGame(request, env, code) {
   if (!await hostAuth(request, env, code)) return fail("Только организатор может завершить игру.", 403);
+  const room = await env.DB.prepare("SELECT code FROM rooms WHERE code = ?").bind(code).first();
+  if (!room) return fail("Комната не найдена.", 404);
+
+  // Полностью очищаем состояние партии, сохраняя комнату и список участников.
+  // Следующий запуск создаст новые перемешанные колоды через seedDecks().
+  await ensureEventTables(env.DB);
+  await env.DB.prepare("DELETE FROM room_events WHERE room_code = ?").bind(code).run();
+  await env.DB.prepare("DELETE FROM draws WHERE room_code = ?").bind(code).run();
+  await env.DB.prepare("DELETE FROM room_decks WHERE room_code = ?").bind(code).run();
   await env.DB.prepare("UPDATE rooms SET status = 'finished' WHERE code = ?").bind(code).run();
-  return json({ ok: true, status: "finished" });
+
+  return json({ ok: true, status: "finished", cleared: true });
 }
 async function drawCard(request, env, code) {
   const player = await playerAuth(request, env);
